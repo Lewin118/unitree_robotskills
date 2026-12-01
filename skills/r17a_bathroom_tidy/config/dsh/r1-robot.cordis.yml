@@ -1,0 +1,19 @@
+# DSH（DeepSeek Harness）接入 R1-7a 机器人工具：
+#   - r1robot：把 r1task.agent 的工具以 MCP（stdio）挂进来，模型看到 mcp__r1robot__observe / tidy_item / run_workflow …
+#   - 模型：有 DEEPSEEK_API_KEY 用 DeepSeek；没有则叠 claude-model.cordis.yml 走本机 Claude 网关
+# 用法：scripts/dsh.sh web | headless "把牙膏放进粉杯"
+- insert:
+    - id: r1robot-mcp
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: r1robot
+        transport: stdio
+        command: !!js process.env.R1_AGENT_PY
+        args: ['-m', 'r1task.agent', 'mcp']
+        cwd: !!js process.env.R1_TASK_ROOT
+        env:
+          PYTHONUNBUFFERED: '1'
+          ANTHROPIC_BASE_URL: !!js process.env.ANTHROPIC_BASE_URL ?? ''
+          ANTHROPIC_AUTH_TOKEN: !!js process.env.ANTHROPIC_AUTH_TOKEN ?? ''
+        toolCallTimeoutMs: 1800000
+        startupTimeoutMs: 60000

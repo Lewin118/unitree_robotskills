@@ -63,6 +63,12 @@
       <p><b>Sandwich</b><br>R1-D</p>
     </td>
   </tr>
+  <tr>
+    <td align="center" colspan="2" width="33%">
+      <a href="assets/demo_bathroom_tidy.mp4"><img src="assets/preview_bathroom_tidy.gif" alt="Bathroom Counter Tidy on R1-7a" width="100%"></a>
+      <p><b>Bathroom Counter Tidy</b><br>R1-7a</p>
+    </td>
+  </tr>
 </table>
 
 Click a preview to watch the full video. The demos are sped up, and part of the waiting time for model reasoning and network requests has been trimmed.
@@ -95,6 +101,7 @@ The agent closes the loop autonomously: observe → reason → act → verify. A
 | [r1d_sandwich](unitree_gpt6/r1d_sandwich/README.md) | R1-D | Reads the head and wrist images, estimates object positions, emits direct end-effector waypoints and makes one sandwich with both Dex1 grippers and a fixed lift; includes planner preview, shadow mode and run-metric collection | [SKILL.md](unitree_gpt6/r1d_sandwich/SKILL.md), local EEF service and direct-waypoint CLI |
 | [g1d_r1d_navigation](unitree_gpt6/g1d_r1d_navigation/README.md) | R1-D / G1-D | Navigates autonomously from natural-language instructions through MCP tools: observes, moves, keeps reasoning while in motion, and records and returns to places | MCP tool server; plus a deterministic preview CLI |
 | [r17a_marker_sort](unitree_gpt6/r17a_marker_sort/README.md) | R1-7a | Locates the pen box, picks up the markers one by one and puts them into their slots in colour-number order | [SKILL.md](unitree_gpt6/r17a_marker_sort/SKILL.md) |
+| [r17a_bathroom_tidy](skills/r17a_bathroom_tidy/README.md) | R1-7a | Tidies a bathroom counter with the wrist camera only: a multimodal model points at each item in the image and judges every step, while code plans collision-checked paths; puts the toothpaste and toothbrushes into their cups and stands the facial cleanser and hand wash upright, with retries, a live dashboard, recording and replay | [SKILL.md](skills/r17a_bathroom_tidy/SKILL.md), run CLI, dashboard, MCP tool server |
 
 ### 3. 🗺️ Repository Layout
 
@@ -114,7 +121,8 @@ unitree_robotskills/
     ├── r1d_chess/               # Chinese chess on R1-D: service, robot runtime, setup and calibration tools
     ├── r1d_sandwich/            # sandwich on R1-D: direct EEF service, planner checks and run tools
     ├── g1d_r1d_navigation/      # navigation: MCP runtime and preview skeleton
-    └── r17a_marker_sort/        # marker sorting: step scripts, IK and camera calibration
+    ├── r17a_marker_sort/        # marker sorting: step scripts, IK and camera calibration
+    └── r17a_bathroom_tidy/        # bathroom counter tidy on R1-7a: skills, workflow graph, dashboard and controller patch
 ```
 
 ### 4. ⚠️ Safety
@@ -138,6 +146,7 @@ This project builds on the following open-source projects. Please visit each pro
 5. [Fairy-Stockfish](https://github.com/fairy-stockfish/Fairy-Stockfish): Chinese chess engine (installed separately)
 6. [DeepSeek-Harness](https://github.com/deepseek-ai/deepseek-harness) and the [Model Context Protocol](https://modelcontextprotocol.io): agent host and tool protocol for the navigation skill
 7. [Cyclone DDS](https://github.com/eclipse-cyclonedds/cyclonedds), [OpenCV](https://github.com/opencv/opencv) and [pyzmq](https://github.com/zeromq/pyzmq)
+8. [r1-7a_sdk](https://github.com/unitreerobotics/r1-7a_sdk): serial SDK of the R1-7a arm (the bathroom counter tidy skill ships a patch for it), [LangGraph](https://github.com/langchain-ai/langgraph): run orchestration of the bathroom counter tidy skill, and [three.js](https://github.com/mrdoob/three.js): 3D view of its dashboard
 
 ### 6. 📝 License
 

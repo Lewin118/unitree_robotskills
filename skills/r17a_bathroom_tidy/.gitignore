@@ -1,0 +1,18 @@
+# Patched SDK checkout, local environment and settings
+r1-7a_sdk/
+.venv/
+.env
+__pycache__/
+
+# Runtime output: camera frames, logs, recordings, per-run state
+frames/
+logs/
+state/*
+!state/memory/
+state/memory/*
+# Shipped: the reference memory map and the learned cup colour features
+!state/memory/stage1.json
+!state/memory/cup_features.json
+
+# Backups written before a recalibration
+config/scene_camera_before_*.json

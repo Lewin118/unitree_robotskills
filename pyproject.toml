@@ -116,6 +116,21 @@ sandwich-r1d = [
     "unitree_sdk2py @ git+https://github.com/unitreerobotics/unitree_sdk2_python.git@814556d15970dd2ecf1c9984e845ca02ab07e206",
 ]
 
+# Mirrors skills/r17a_bathroom_tidy/requirements.txt. The skill runs from its own directory (scripts/py);
+# it is not an importable package of this distribution.
+bathroom-r17a = [
+    "numpy>=1.26,<3",
+    "scipy>=1.11,<2",
+    "opencv-python-headless>=4.8,<6",
+    "anthropic>=2.12,<3",
+    "langgraph>=1.2,<2",
+    "langchain-core>=1.8,<2",
+    "langchain-anthropic>=1.7,<2",
+    "langchain-openai>=1.8,<2",
+    "mcp>=2.3,<3",
+    "pillow>=10",
+]
+
 [project.scripts]
 robot-paint-execute = "unitree_gpt6.g1d_draw.src.cli:main"
 r1d-draw = "unitree_gpt6.r1d_draw.src.cli:main"
@@ -148,8 +163,8 @@ exclude = ["*.tests", "*.tests.*", "*.test", "*.test.*"]
 ]
 
 [tool.ruff]
-# g1d_chess, r1d_chess, r1d_sandwich and r17a_marker_sort keep their original source layout.
-extend-exclude = ["unitree_gpt6/g1d_gomoku/src/unitree_sdk2py", "unitree_gpt6/g1d_chess", "unitree_gpt6/r1d_chess", "unitree_gpt6/r1d_sandwich", "unitree_gpt6/r17a_marker_sort"]
+# g1d_chess, r1d_chess, r1d_sandwich, r17a_marker_sort and r17a_bathroom_tidy keep their original source layout.
+extend-exclude = ["unitree_gpt6/g1d_gomoku/src/unitree_sdk2py", "unitree_gpt6/g1d_chess", "unitree_gpt6/r1d_chess", "unitree_gpt6/r1d_sandwich", "unitree_gpt6/r17a_marker_sort", "skills/r17a_bathroom_tidy"]
 target-version = "py310"
 line-length = 100
 

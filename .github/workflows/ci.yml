@@ -23,7 +23,7 @@ jobs:
       - run: python -m ruff format --check .
       - name: Check shell syntax
         run: |
-          for script in unitree_gpt6/*/scripts/*.sh unitree_gpt6/r1d_sandwich/r1d; do
+          for script in unitree_gpt6/*/scripts/*.sh unitree_gpt6/r1d_sandwich/r1d skills/r17a_bathroom_tidy/scripts/py; do
             bash -n "$script"
           done
       - name: Offline unit tests without importing the vendored SDK
@@ -31,6 +31,10 @@ jobs:
           for skill in g1d_r1d_navigation/common g1d_gomoku g1d_r1d_navigation r1d_sandwich; do
             python -m unittest discover -s "unitree_gpt6/$skill/tests" -p 'test_*.py'
           done
+      - name: R1-7a bathroom counter tidy offline checks
+        run: |
+          python -m pip install 'numpy>=1.26,<3' 'scipy>=1.11,<2' 'opencv-python-headless>=4.8,<6'
+          R1_PY="$(command -v python)" skills/r17a_bathroom_tidy/scripts/check.sh
       - name: Preview smoke tests
         run: |
           python -m unitree_gpt6.g1d_gomoku.src.main --help

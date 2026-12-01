@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>拍摄模式 · R1-7a</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  /* 拍摄模式：对外视频的版式（深色底）。画布固定 1920×1080，按窗口等比缩放；成片就是这块画布逐帧截出来的。
+     两路：左 全景（大）| 右上 腕部 + 右下 任务面板；底部一条任务日志。
+     三路：左 全景（大）| 右上 腕部、俯视并排（俯视先裁出台面那块再放大），右下 任务面板；底部日志通栏。倍速是全景画面右下角的白色小字。 */
+  :root { --bg: #0a0d11; --panel: #10151b; --line: #232a33; --fg: #f2f4f7; --dim: #9aa4b1; --mute: #5d6773; --amber: #f5b942; --green: #63c174; --blue: #5aa9f5; --red: #f0625a;
+    --font: -apple-system, "PingFang SC", "Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif; --mono: "SF Mono", "JetBrains Mono", "DejaVu Sans Mono", monospace; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #000; color: var(--fg); font-family: var(--font); overflow: hidden; }
+  [hidden] { display: none !important; }
+  #stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; background: var(--bg); transform-origin: 0 0; }
+  .view { position: absolute; background: #000; overflow: hidden; }
+  .view img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .view .off { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--mute); font-size: 18px; }
+  .chip { position: absolute; left: 16px; bottom: 16px; padding: 6px 18px; font-size: 15px; letter-spacing: .04em; color: #fff; background: rgba(70, 76, 84, .78); border-radius: 3px; }
+  .view.small .chip { font-size: 14px; padding: 5px 16px; }
+  #speed { position: absolute; right: 834px; bottom: 326px; z-index: 2;      /* 大画面（12..1102 × 12..770）的右下角 */
+    padding: 6px 16px; font: 600 14px var(--font); letter-spacing: .03em; color: #fff; background: rgba(70, 76, 84, .62); border-radius: 3px;
+    font-variant-numeric: tabular-nums; }
+  .panel { position: absolute; background: var(--panel); }
+
+  /* 任务面板 */
+  #task { padding: 26px 22px 0; }
+  #task .ttl { display: flex; align-items: baseline; gap: 16px; white-space: nowrap; }
+  #task .ttl small { font-size: 19px; color: var(--dim); }
+  #task .ttl b { font-size: 26px; font-weight: 700; letter-spacing: .01em; overflow: hidden; text-overflow: ellipsis; }
+  #task .now { display: flex; align-items: baseline; gap: 44px; margin-top: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  #task .now b { font-size: 21px; font-weight: 700; min-width: 74px; }
+  #task .now span { font-size: 18px; color: var(--fg); opacity: .9; overflow: hidden; text-overflow: ellipsis; flex: 1; }
+  #task .now i { font: 600 15px var(--font); font-style: normal; color: var(--fg); }
+  #steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin: 10px 0 8px; }
+  #steps span { text-align: center; padding: 6px 0; font-size: 17px; font-weight: 600; color: var(--dim); background: #2a3038; border-radius: 2px; }
+  #steps span.on { background: var(--amber); color: #1a1408; }
+  #items .row { display: grid; grid-template-columns: 14px 128px minmax(0, 1fr) 150px; align-items: center; gap: 10px; height: 24px; font-size: 16px; }
+  #items .row .dot { width: 10px; height: 10px; border-radius: 50%; }
+  #items .row .nm { color: var(--fg); opacity: .92; white-space: nowrap; }
+  #items .row .bar { height: 4px; border-radius: 2px; background: #2f353d; overflow: hidden; margin-right: 18px; }
+  #items .row .bar i { display: block; height: 100%; width: 0; background: var(--green); border-radius: 2px; }
+  #items .row .st { font-size: 15px; color: var(--mute); white-space: nowrap; }
+  #items .row.done .st { color: var(--green); }
+  #items .row.doing .bar i { background: var(--amber); } #items .row.doing .st { color: var(--amber); }
+  #items .row.failed .bar i { background: var(--red); } #items .row.failed .st { color: var(--red); }
+  #task.mid { padding-top: 24px; } #task.mid #steps { margin: 14px 0 12px; } #task.mid #items .row { height: 32px; font-size: 17px; }
+  #task.tall { padding-top: 40px; }
+  #task.tall #steps { margin: 26px 0 22px; } #task.tall #items .row { height: 44px; font-size: 18px; }
+
+  /* 日志 */
+  #log { padding: 16px 24px 0; }
+  #log .head { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+  #log .head b { font-size: 19px; font-weight: 700; letter-spacing: .03em; color: #e6e9ee; }
+  #log .head span { font-size: 16px; color: var(--mute); margin-right: 66px; }
+  #log.narrow .head span { margin-right: 0; }
+  #rows { margin-top: 8px; }
+  #rows .r { display: grid; grid-template-columns: 110px 34px minmax(0, 1fr); align-items: baseline; height: 31px; font-size: 18.5px; white-space: nowrap; }
+  #rows .r time { font: 17px var(--font); color: var(--mute); font-variant-numeric: tabular-nums; }
+  #rows .r i { font-style: normal; font-size: 13px; color: var(--blue); }
+  #rows .r:last-child i { color: var(--amber); }
+  #rows .r span { color: #dfe3e8; overflow: hidden; text-overflow: ellipsis; }
+
+  /* 控制条：只在浏览器里实时预览时有，渲染成片时不出现 */
+  #ctl { position: fixed; left: 50%; top: 10px; transform: translateX(-50%); z-index: 20; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; max-width: 96vw;
+    padding: 8px 14px; border-radius: 12px; background: rgba(22, 27, 34, .92); border: 1px solid #2c3440; font-size: 13.5px; color: #dfe3e8; backdrop-filter: blur(10px);
+    transition: opacity .25s; }
+  #ctl.idle { opacity: .12; } #ctl:hover { opacity: 1; }
+  #ctl b { font-weight: 650; } #ctl .sep { width: 1px; height: 20px; background: #313a46; }
+  #ctl label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+  #ctl input[type=number] { width: 54px; } #ctl select { max-width: 250px; }
+  #ctl input, #ctl select, #ctl button, #ctl a { font: inherit; color: inherit; background: #1b222b; border: 1px solid #364150; border-radius: 7px; padding: 4px 9px; }
+  #ctl input[type=checkbox] { padding: 0; accent-color: var(--amber); }
+  #ctl button { cursor: pointer; } #ctl button:hover, #ctl a:hover { border-color: var(--amber); }
+  #ctl button.on { background: var(--amber); color: #1a1408; border-color: transparent; font-weight: 650; }
+  #ctl button.rec { background: #c0392b; border-color: transparent; color: #fff; }
+  #ctl a { text-decoration: none; } #ctl .msg { color: var(--dim); }
+  #c-cams { display: inline-flex; gap: 8px; font-variant-numeric: tabular-nums; } #c-cams i { font-style: normal; color: var(--green); } #c-cams i.bad { color: var(--red); font-weight: 650; }
+  #ctl.alarm { opacity: 1 !important; border-color: var(--red); box-shadow: 0 0 0 2px rgba(240, 98, 90, .35); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="view" id="v-scene"><img alt=""><div class="off">全景机位 · 没有画面</div><div class="chip">全景机位</div></div>
+  <div class="view" id="v-wrist"><img alt=""><div class="off">腕部视角 · 没有画面</div><div class="chip">腕部视角</div></div>
+  <div class="view" id="v-top"><img alt=""><div class="off">俯视机位 · 没有画面</div><div class="chip">俯视机位</div></div>
+  <div id="speed">×1</div>
+  <div class="panel" id="task">
+    <div class="ttl"><small>任务</small><b id="t-goal">—</b></div>
+    <div class="now"><b id="t-item">—</b><span id="t-doing"></span><i id="t-count"></i></div>
+    <div id="steps"><span data-s="see">识别</span><span data-s="plan">规划</span><span data-s="act">执行</span><span data-s="check">确认</span></div>
+    <div id="items"></div>
+  </div>
+  <div class="panel" id="log">
+    <div class="head"><b>AGENT / 任务进程</b><span>任务动作记录</span></div>
+    <div id="rows"></div>
+  </div>
+</div>
+
+<div id="ctl" hidden>
+  <b>🎬 拍摄模式</b>
+  <span class="sep"></span>
+  <span>画面</span>
+  <label><input type="checkbox" data-view="scene">全景</label>
+  <label><input type="checkbox" data-view="wrist">腕部</label>
+  <label><input type="checkbox" data-view="top">俯视</label>
+  <button id="c-swap" title="全景和俯视两路画面对调（两个相机同型号，重插后可能接反）。点完等 3 秒左右">全景⇄俯视</button>
+  <span class="sep"></span>
+  <span title="画面亮度（%）：只改显示和成片，不动原始帧">亮度</span>
+  <label>全景<input type="number" data-bright="scene" min="50" max="300" step="5"></label>
+  <label>腕部<input type="number" data-bright="wrist" min="50" max="300" step="5"></label>
+  <label>俯视<input type="number" data-bright="top" min="50" max="300" step="5"></label>
+  <span class="sep"></span>
+  <button id="c-hifi" title="开着时，录制（包括开始整理时的自动录制）按每秒 15 帧存各路画面，几路同一拍取帧">高帧率录制</button>
+  <button id="c-rec">● 录制</button>
+  <span id="c-cams" title="三路相机现在有没有画面；录制时是每路已经录了多少帧。录制总是三路都录，和上面勾了哪几路无关（勾选只决定成片里放哪几路）"></span>
+  <span class="sep"></span>
+  <select id="c-list" title="选一条录制出成片"></select>
+  <label>时长<input type="number" id="c-target" min="15" max="180" step="5">秒</label>
+  <button id="c-export">导出成片</button>
+  <a id="c-dl" hidden>下载</a>
+  <span class="msg" id="c-msg"></span>
+  <span class="sep"></span>
+  <a href="/">看板</a>
+</div>
+<script type="module" src="./film.js"></script>
+</body>
+</html>

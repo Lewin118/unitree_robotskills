@@ -1,0 +1,31 @@
+# Python packages for the R1-7a bathroom counter tidy skill (Python 3.10+). One environment runs everything:
+#   python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+#
+# Verified on the robot with Python 3.12: numpy 2.3.1, scipy 1.17.0, opencv 5.0.0, anthropic 2.12.0, langgraph 1.2.24,
+# langchain-core 1.8.4, langchain-anthropic 1.7.12, langchain-openai 1.8.5, mcp 2.3.0, pillow 12.2.0.
+# The offline checks (scripts/check.sh) also pass on Python 3.10 with numpy 1.26.4 and opencv 4.11.
+
+# Kinematics, planning, geometry, image handling. These three are enough for scripts/check.sh.
+numpy>=1.26,<3
+scipy>=1.11,<2
+opencv-python-headless>=4.8,<6
+
+# Multimodal model: pointing at items in the wrist image and judging each step (src/r1task/real/vlm.py, judge.py).
+anthropic>=2.12,<3
+
+# The run as a graph (src/r1task/agent/graph.py) and the chat models behind "tune" and settings.agent.reason = llm.
+langgraph>=1.2,<2
+langchain-core>=1.8,<2
+langchain-anthropic>=1.7,<2
+langchain-openai>=1.8,<2
+
+# Robot tools as an MCP server for an external agent host (src/r1task/agent/mcp_server.py).
+mcp>=2.3,<3
+
+# Captions in exported videos (scripts/export_video.py).
+pillow>=10
+
+# Not listed, install only if you need them:
+#   pyzmq      cam_pub --source zmq:<port> (camera frames from a ZMQ image server)
+#   torch + sam3 + weights in R1_SAM3_DIR   settings.segment = sam3, rebuilding the memory map (pipeline remember),
+#              and the fallback when a model call fails (docs/development.md)

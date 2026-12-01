@@ -1,0 +1,7 @@
+#!/bin/bash
+# Run Python inside the skill's environment (interpreter, import path, working directory):
+#   scripts/py -m r1task.agent run            one tidy run on the real arm
+#   scripts/py -m r1task.real.skill_catalog   list the skills
+#   scripts/py scripts/offline/dry_plan.py    any script
+. "$(dirname "$0")/env.sh"
+exec "$R1_PY" "$@"

@@ -1,0 +1,129 @@
+{
+ "doc": "Site and prop geometry for the bathroom-counter scene, in base_link coordinates (m, rad). Measured on the reference setup: re-measure for another counter, other cups or other items. See docs/development.md.",
+ "table_z": -0.022,
+ "walls": {
+  "y_min": -0.245,
+  "x_min": -0.58
+ },
+ "blocks": [
+  {
+   "normal": [
+    0.987,
+    0.16
+   ],
+   "offset": -0.405,
+   "height": 0.28
+  }
+ ],
+ "scan": {
+  "sweep": [
+   [
+    0.0,
+    0.9,
+    0.0,
+    0.9,
+    0.0,
+    -0.6,
+    0.0
+   ],
+   [
+    -0.5,
+    0.9,
+    0.0,
+    0.9,
+    0.0,
+    -0.6,
+    0.0
+   ],
+   [
+    0.5,
+    0.9,
+    0.0,
+    0.9,
+    0.0,
+    -0.6,
+    0.0
+   ]
+  ],
+  "near": [
+   [
+    1.0,
+    0.65,
+    0.0,
+    0.5,
+    0.0,
+    -0.73,
+    0.0
+   ],
+   [
+    -1.0,
+    0.65,
+    0.0,
+    0.5,
+    0.0,
+    -0.73,
+    0.0
+   ]
+  ]
+ },
+ "cups": {
+  "cup_pink": {
+   "description": "粉色杯子（带把手）",
+   "r_top": 0.042,
+   "r_base": 0.03,
+   "rim_z": 0.095,
+   "r_top_avoid": 0.041,
+   "base_r": 0.036,
+   "h": 0.118,
+   "w": 0.075,
+   "t": 0.075
+  },
+  "cup_green": {
+   "description": "薄荷绿色杯子（多边形杯身）",
+   "r_top": 0.034,
+   "r_base": 0.02,
+   "rim_z": 0.08,
+   "r_top_avoid": 0.034,
+   "base_r": 0.029,
+   "h": 0.11,
+   "w": 0.07,
+   "t": 0.07
+  }
+ },
+ "items": {
+  "toothpaste": {
+   "description": "牙膏（白色软管，一头是带青绿色点阵图案的压扁封尾，另一头是白色盖子）",
+   "h": 0.2,
+   "w": 0.05,
+   "t": 0.03
+  },
+  "cleanser": {
+   "description": "洗面奶（白色扁软管，蓝色水滴图案和 NIVEA 字样，一头是白色盖子，另一头是压扁的封尾）",
+   "h": 0.14,
+   "w": 0.055,
+   "t": 0.03
+  },
+  "handwash": {
+   "description": "洗手液（白色按压瓶，深蓝色泵头，Safeguard 商标）",
+   "h": 0.17,
+   "w": 0.08,
+   "t": 0.053
+  },
+  "brush_black": {
+   "description": "黑牙刷（黑色刷柄，米色刷毛）",
+   "h": 0.185,
+   "w": 0.014,
+   "t": 0.012
+  },
+  "brush_cream": {
+   "description": "米色牙刷（整支米色）",
+   "h": 0.185,
+   "w": 0.014,
+   "t": 0.012
+  }
+ },
+ "align_to": {
+  "handwash": "cup_pink",
+  "cleanser": "cup_pink"
+ }
+}

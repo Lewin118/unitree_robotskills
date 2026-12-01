@@ -1,0 +1,21 @@
+# 没有 DEEPSEEK_API_KEY 时叠加这一层：经 llm-pi-ai 走本机已配置的 Anthropic 网关（ANTHROPIC_BASE_URL / ANTHROPIC_AUTH_TOKEN），
+# 根 agent 默认用它。有 DeepSeek key 时 scripts/dsh.sh 不叠这一层，用 DeepSeek 官方模型。
+- id: llm-pi-ai
+  name: '@deepseek-ai/dsh-llm-pi-ai'
+  config:
+    providers:
+      claude-gw:
+        displayName: Claude（本机网关）
+        api: anthropic-messages
+        apiKeyEnv: ANTHROPIC_AUTH_TOKEN
+        baseURL: !!js process.env.ANTHROPIC_BASE_URL
+        models:
+          - id: claude-opus-5-5
+            name: Claude Opus 5.5
+            contextWindow: 1000000
+            input: [text, image]
+- id: agent-default-model
+  name: '@deepseek-ai/dsh-agent-default-model'
+  config:
+    provider: claude-gw
+    model: claude-opus-5-5

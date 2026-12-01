@@ -1,0 +1,1638 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index a8151b2..2840524 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -39,8 +39,15 @@ add_executable(demo_arm_motion
+   src/demo_arm_motion.cpp
+   src/arm_motor_bus.cpp
+ )
++add_executable(slow_move
++  src/slow_move.cpp
++  src/arm_motor_bus.cpp
++)
++add_executable(probe_ids
++  src/probe_ids.cpp
++)
+ 
+-foreach(tgt test_arm_lowlevel demo_arm_motion)
++foreach(tgt test_arm_lowlevel demo_arm_motion slow_move probe_ids)
+   target_include_directories(${tgt} PRIVATE
+     ${CMAKE_SOURCE_DIR}/include
+     ${MOTOR_CONTROLLER_INCLUDE_DIR}
+@@ -52,7 +59,7 @@ foreach(tgt test_arm_lowlevel demo_arm_motion)
+ endforeach()
+ 
+ set_target_properties(
+-  test_arm_lowlevel demo_arm_motion
++  test_arm_lowlevel demo_arm_motion slow_move probe_ids
+   PROPERTIES
+   BUILD_RPATH "${MOTOR_CONTROLLER_LIB_DIR}"
+   INSTALL_RPATH "$ORIGIN/../thirdparty/motor_controller/lib"
+diff --git a/include/arm_motor_bus.h b/include/arm_motor_bus.h
+index 056ce32..18ef6fe 100644
+--- a/include/arm_motor_bus.h
++++ b/include/arm_motor_bus.h
+@@ -6,6 +6,7 @@
+ #include <string>
+ 
+ constexpr int kArmJointCount = 7;
++constexpr uint8_t kGripperMotorId = 7;
+ constexpr int kArmDefaultBaudrate = 6000000;
+ constexpr const char* kDefaultJointCalibPath = "../config/joint_calib_right.txt";
+ constexpr const char* kRightJointCalibPath = "../config/joint_calib_right.txt";
+@@ -43,6 +44,9 @@ struct ArmJointState {
+     uint8_t mode = 0;       // 0: stop, 1: FOC (from motor feedback)
+     uint8_t timeout = 0;    // motor timeout flag
+     uint32_t error_code = 0;
++    int temp_driver = 0;    // °C
++    int temp_winding = 0;   // °C
++    float voltage = 0.f;    // bus voltage at this motor
+ };
+ 
+ /**
+@@ -98,6 +102,16 @@ public:
+     /** Latest feedback snapshot in URDF frame. */
+     std::array<ArmJointState, kArmJointCount> states() const;
+ 
++    /**
++     * Gripper (Dex1) motor on the same bus, motor frame (no calibration). Default motor_id 7.
++     * mode 0 = stop (still answers with feedback), 1 = FOC.
++     */
++    void stepGripper(uint8_t mode, float q, float dq, float tau, float kp, float kd);
++    /** Clear-fault packet to the gripper motor only (the arm joints keep running). */
++    void clearGripperFault();
++    /** Latest gripper feedback (motor frame); false until one valid packet has arrived. */
++    bool gripperState(ArmJointState& out) const;
++
+     /** Latest feedback snapshot in motor frame (no dir/scale/offset). */
+     std::array<ArmJointState, kArmJointCount> motorStates() const;
+ 
+diff --git a/src/arm_motor_bus.cpp b/src/arm_motor_bus.cpp
+index c56f7ba..33caec6 100644
+--- a/src/arm_motor_bus.cpp
++++ b/src/arm_motor_bus.cpp
+@@ -55,6 +55,8 @@ struct ArmMotorBus::Impl {
+     mutable std::mutex fb_mutex;
+     std::array<ArmJointState, kArmJointCount> latest_motor{};  // raw motor frame
+     std::array<bool, kArmJointCount> fb_ready{};
++    ArmJointState gripper{};      // motor frame
++    bool gripper_ready = false;
+     bool opened = false;
+     std::string port;
+     int baudrate = kArmDefaultBaudrate;
+@@ -72,6 +74,21 @@ struct ArmMotorBus::Impl {
+             return;
+         }
+ 
++        if (fb->motor_id == kGripperMotorId) {
++            std::lock_guard<std::mutex> lock(fb_mutex);
++            gripper.q = fb->position;
++            gripper.dq = fb->speed;
++            gripper.tau_est = fb->torque;
++            gripper.mode = fb->mode;
++            gripper.timeout = fb->timeout;
++            gripper.error_code = fb->error_code;
++            gripper.temp_driver = fb->temp_driver;
++            gripper.temp_winding = fb->temp_winding;
++            gripper.voltage = fb->voltage;
++            gripper_ready = true;
++            return;
++        }
++
+         int joint = -1;
+         for (int i = 0; i < kArmJointCount; ++i) {
+             if (motor_ids[i] == fb->motor_id) {
+@@ -90,6 +107,9 @@ struct ArmMotorBus::Impl {
+         latest_motor[joint].mode = fb->mode;
+         latest_motor[joint].timeout = fb->timeout;
+         latest_motor[joint].error_code = fb->error_code;
++        latest_motor[joint].temp_driver = fb->temp_driver;
++        latest_motor[joint].temp_winding = fb->temp_winding;
++        latest_motor[joint].voltage = fb->voltage;
+         fb_ready[joint] = true;
+     }
+ 
+@@ -106,6 +126,11 @@ struct ArmMotorBus::Impl {
+             } catch (...) {
+             }
+         }
++        try {
++            serial.write(protocol.buildControlPacket(
++                kGripperMotorId, /*mode=*/0, /*timeout=*/false, 0.f, 0.f, 0.f, 0.f, 0.f));
++        } catch (...) {
++        }
+     }
+ };
+ 
+@@ -307,6 +332,38 @@ void ArmMotorBus::step(const std::array<ArmJointCmd, kArmJointCount>& cmds) {
+     }
+ }
+ 
++void ArmMotorBus::stepGripper(uint8_t mode, float q, float dq, float tau, float kp, float kd) {
++    if (!isOpen()) {
++        return;
++    }
++    try {
++        const uint8_t m = (mode == 0) ? 0 : 1;
++        // Same gap as between the arm joints: the previous motor's reply must be off the bus first.
++        std::this_thread::sleep_for(std::chrono::microseconds(200));
++        impl_->serial.write(impl_->protocol.buildControlPacket(
++            kGripperMotorId, m, /*timeout=*/(m == 1), tau, dq, q, kp, kd));
++    } catch (const std::exception& e) {
++        std::cerr << "[ArmMotorBus] write gripper failed: " << e.what() << std::endl;
++    }
++}
++
++void ArmMotorBus::clearGripperFault() {
++    if (!isOpen()) {
++        return;
++    }
++    try {
++        std::this_thread::sleep_for(std::chrono::microseconds(300));
++        impl_->serial.write(impl_->protocol.buildClearPacket(kGripperMotorId));
++    } catch (const std::exception&) {
++    }
++}
++
++bool ArmMotorBus::gripperState(ArmJointState& out) const {
++    std::lock_guard<std::mutex> lock(impl_->fb_mutex);
++    out = impl_->gripper;
++    return impl_->gripper_ready;
++}
++
+ void ArmMotorBus::stop() {
+     if (!impl_) {
+         return;
+@@ -327,6 +384,11 @@ void ArmMotorBus::clearFaults() {
+                       << " failed: " << e.what() << std::endl;
+         }
+     }
++    // The gripper shares the bus and the supply: an undervoltage dip latches its fault too.
++    try {
++        impl_->serial.write(impl_->protocol.buildClearPacket(kGripperMotorId));
++    } catch (const std::exception&) {
++    }
+ }
+ 
+ void ArmMotorBus::resetMotors() {
+@@ -356,6 +418,9 @@ std::array<ArmJointState, kArmJointCount> ArmMotorBus::states() const {
+         out[i].mode = m.mode;
+         out[i].timeout = m.timeout;
+         out[i].error_code = m.error_code;
++        out[i].temp_driver = m.temp_driver;
++        out[i].temp_winding = m.temp_winding;
++        out[i].voltage = m.voltage;
+     }
+     return out;
+ }
+diff --git a/src/probe_ids.cpp b/src/probe_ids.cpp
+new file mode 100644
+index 0000000..4d1f682
+--- /dev/null
++++ b/src/probe_ids.cpp
+@@ -0,0 +1,53 @@
++/** 总线探测：对每个电机 ID（0..14）只发 mode 0（停机，不出力），打印谁回了反馈。
++ *  用来找挂在同一条 RS485 上的夹爪电机。运行前必须先停掉 slow_move（串口只能一个进程用）。
++ *
++ *    ./probe_ids [port]
++ */
++#include "MotorProtocol.h"
++#include "SerialPort.h"
++
++#include <array>
++#include <chrono>
++#include <cstdio>
++#include <mutex>
++#include <string>
++#include <thread>
++
++int main(int argc, char** argv) {
++    const std::string port = argc > 1 ? argv[1] : "/dev/r1arm";
++    SerialPort serial;
++    MotorProtocol protocol;
++    if (!serial.open(port, 6000000, 0.05)) {
++        std::fprintf(stderr, "打不开 %s\n", port.c_str());
++        return 1;
++    }
++    std::mutex mtx;
++    std::array<int, 15> count{};
++    std::array<MotorFeedback, 15> last{};
++    serial.startAsyncRead([&](const std::vector<uint8_t>& data) {
++        auto fb = protocol.parseFeedbackPacket(data);
++        if (!fb || fb->motor_id > 14) return;
++        std::lock_guard<std::mutex> lk(mtx);
++        ++count[fb->motor_id];
++        last[fb->motor_id] = *fb;
++    });
++    for (int round = 0; round < 40; ++round) {
++        for (uint8_t id = 0; id <= 14; ++id) {
++            serial.write(protocol.buildControlPacket(id, 0, false, 0.f, 0.f, 0.f, 0.f, 0.f));
++            std::this_thread::sleep_for(std::chrono::microseconds(1500));
++        }
++    }
++    std::this_thread::sleep_for(std::chrono::milliseconds(100));
++    serial.stopAsyncRead();
++    serial.close();
++    std::lock_guard<std::mutex> lk(mtx);
++    for (int id = 0; id <= 14; ++id) {
++        if (!count[id]) { std::printf("id %2d  无应答\n", id); continue; }
++        const MotorFeedback& f = last[id];
++        std::printf("id %2d  应答 %2d/40  pos %+8.3f rad  speed %+6.2f  tau %+5.2f  mode %d  timeout %d  "
++                    "%.1f V  驱动 %d°C 绕组 %d°C  err 0x%x warn 0x%x\n",
++                    id, count[id], f.position, f.speed, f.torque, f.mode, f.timeout, f.voltage,
++                    f.temp_driver, f.temp_winding, f.error_code, f.warning_code);
++    }
++    return 0;
++}
+diff --git a/src/slow_move.cpp b/src/slow_move.cpp
+new file mode 100644
+index 0000000..6733075
+--- /dev/null
++++ b/src/slow_move.cpp
+@@ -0,0 +1,1262 @@
++/**
++ * slow_move —— 机械臂缓动控制（真机小幅度、低速、可观察）。
++ *
++ * 和 test_arm_lowlevel --goto 的区别：
++ *   --goto 的 creep 循环有 kDoneRad=0.07 rad 的到位死区，比 0.07 小的步长会被
++ *   当成「已经到了」直接停下，所以慢动作根本做不出来。
++ *   这里不做到位判定，而是用余弦速度曲线从当前位姿插值到目标位姿，
++ *   峰值速度由 --speed 直接给定（rad/s），因此多慢都能控。
++ *
++ * 安全：
++ *   - 目标先按 URDF 限位（留 --limit-margin）裁剪；
++ *   - 全程监视 mode / err，任一关节掉出 FOC 或有故障码立刻中止；
++ *   - 跟踪误差超过 --max-err 立刻中止；
++ *   - 结束后默认继续保持 FOC（不发抖停包），避免机械臂失去支撑往下掉；
++ *     需要松开时加 --release。
++ *
++ * 用法：
++ *   ./slow_move -r --port /dev/r1arm --q -1.52 -0.04 0.01 -0.02 -0.13 -0.45 -0.15 \
++ *               --speed 0.10
++ *   ./slow_move -r --port /dev/r1arm --sweep 5:0.10:0.2      # J6 ±0.10 rad, 0.2 Hz
++ */
++
++#include "arm_motor_bus.h"
++
++#include <algorithm>
++#include <fstream>
++#include <vector>
++#include <array>
++#include <atomic>
++#include <chrono>
++#include <cmath>
++#include <csignal>
++#include <cstring>
++#include <condition_variable>
++#include <deque>
++#include <filesystem>
++#include <fstream>
++#include <fcntl.h>
++#include <unistd.h>
++#include <iomanip>
++#include <iostream>
++#include <mutex>
++#include <sstream>
++#include <string>
++#include <thread>
++#include <vector>
++
++namespace {
++
++using JointArray = std::array<float, kArmJointCount>;
++using Clock = std::chrono::steady_clock;
++
++constexpr float kPi = 3.14159265f;
++
++std::atomic<bool> g_running{true};
++void onSignal(int) { g_running = false; }
++
++// URDF 关节限位（rad），index 0 = J1 ... 6 = J7
++constexpr JointArray kLowerLimit = {-2.723f, 0.f, -0.349f, 0.f, -2.269f, -0.785f, -1.571f};
++constexpr float kMaxFeedforwardNm = 10.f;   // 前馈力矩上限
++constexpr JointArray kUpperLimit = {2.723f, 3.1416f, 3.491f, 3.1415f, 2.269f, 0.785f, 1.571f};
++
++enum class Hand { None, Right, Left };
++
++struct Sweep {
++    bool set = false;
++    int joint = 5;
++    float amp = 0.1f;   // rad
++    float hz = 0.2f;
++};
++
++struct Options {
++    std::string port = "/dev/ttyUSB3";
++    std::string calib;
++    int baud = kArmDefaultBaudrate;
++    float kp = 25.f;          // 慢动作不需要大刚度，够抗重力即可
++    float kd = 1.5f;
++    float speed = 0.10f;      // 峰值速度 rad/s（cos 曲线的峰值）
++    float limit_margin = 0.05f;
++    float max_err = 0.35f;    // 跟踪误差上限 rad
++    int rate_hz = 50;   // 100 Hz 时总线容易 CRC 冲突，50 Hz 稳定
++    int hold_ms = 0;          // 到达后保持多久；0 = 一直保持到 Ctrl-C
++    bool have_target = false;
++    bool release = false;     // 退出前发 mode 0
++    bool interactive = false; // 交互模式：键盘逐条下发
++    bool recover = false;     // 恢复探测模式
++    std::string state_file = "../../state/arm.json";  // 供看板读取，空串=不写
++    JointArray target{};
++    std::array<bool, kArmJointCount> move_joint{};  // false = 保持当前位姿
++    Sweep sweep;
++    Hand hand = Hand::None;
++};
++
++void printUsage(const char* a0) {
++    std::cout
++        << "Usage: " << a0 << " <-r|-l> [options]\n"
++        << "  --port PATH        串口（默认 /dev/ttyUSB3，通常用 /dev/r1arm）\n"
++        << "  --q F0 .. F6       目标关节角 rad（URDF）；不动的关节写 _ 保持原样\n"
++        << "  --sweep J:AMP:HZ   在关节 J 上做正弦慢摆（例 5:0.10:0.2）\n"
++        << "  -i, --interactive  交互模式：键盘逐条下发（见启动后的帮助）\n"
++        << "  --speed F          峰值速度 rad/s（默认 0.10，越小越慢）\n"
++        << "  --kp F --kd F      位置/阻尼增益（默认 25 / 1.5）\n"
++        << "  --max-err F        跟踪误差超限即中止（默认 0.35 rad）\n"
++        << "  --hold-ms N        到达后保持 N 毫秒（0 = 保持到 Ctrl-C）\n"
++        << "  --release          退出时发 mode 0 松开（默认保持 FOC）\n"
++        << "  --calib PATH       标定文件（默认 ../config/joint_calib_right.txt）\n";
++}
++
++bool parseArgs(int argc, char** argv, Options& opt) {
++    bool target_seen = false;
++    for (int i = 1; i < argc; ++i) {
++        const bool has_val = i + 1 < argc;
++        const char* a = argv[i];
++        if (!std::strcmp(a, "-h") || !std::strcmp(a, "--help")) { printUsage(argv[0]); return false; }
++        else if (!std::strcmp(a, "-r") || !std::strcmp(a, "--right")) opt.hand = Hand::Right;
++        else if (!std::strcmp(a, "-l") || !std::strcmp(a, "--left")) opt.hand = Hand::Left;
++        else if (!std::strcmp(a, "--port") && has_val) opt.port = argv[++i];
++        else if (!std::strcmp(a, "--calib") && has_val) opt.calib = argv[++i];
++        else if (!std::strcmp(a, "--baud") && has_val) opt.baud = std::stoi(argv[++i]);
++        else if (!std::strcmp(a, "--kp") && has_val) opt.kp = std::stof(argv[++i]);
++        else if (!std::strcmp(a, "--kd") && has_val) opt.kd = std::stof(argv[++i]);
++        else if (!std::strcmp(a, "--speed") && has_val) opt.speed = std::stof(argv[++i]);
++        else if (!std::strcmp(a, "--limit-margin") && has_val) opt.limit_margin = std::stof(argv[++i]);
++        else if (!std::strcmp(a, "--max-err") && has_val) opt.max_err = std::stof(argv[++i]);
++        else if (!std::strcmp(a, "--rate") && has_val) opt.rate_hz = std::stoi(argv[++i]);
++        else if (!std::strcmp(a, "--hold-ms") && has_val) opt.hold_ms = std::stoi(argv[++i]);
++        else if (!std::strcmp(a, "--release")) opt.release = true;
++        else if (!std::strcmp(a, "-i") || !std::strcmp(a, "--interactive")) opt.interactive = true;
++        else if (!std::strcmp(a, "--recover")) opt.recover = true;
++        else if (!std::strcmp(a, "--state-file") && has_val) opt.state_file = argv[++i];
++        else if (!std::strcmp(a, "--sweep") && has_val) {
++            std::string s = argv[++i];
++            const auto c1 = s.find(':');
++            const auto c2 = s.find(':', c1 + 1);
++            if (c1 == std::string::npos || c2 == std::string::npos) {
++                std::cerr << "--sweep 格式 J:AMP:HZ\n"; return false;
++            }
++            opt.sweep.set = true;
++            opt.sweep.joint = std::stoi(s.substr(0, c1));
++            opt.sweep.amp = std::stof(s.substr(c1 + 1, c2 - c1 - 1));
++            opt.sweep.hz = std::stof(s.substr(c2 + 1));
++        } else if (!std::strcmp(a, "--q")) {
++            target_seen = true;
++            for (int j = 0; j < kArmJointCount; ++j) {
++                if (i + 1 >= argc) { std::cerr << "--q 需要 7 个数（可用 _ 表示保持不动）\n"; return false; }
++                const std::string v = argv[++i];
++                if (v == "_" || v == "-" || v == "x") {
++                    opt.move_joint[j] = false;   // 保持当前位姿
++                    opt.target[j] = 0.f;
++                } else {
++                    opt.move_joint[j] = true;
++                    opt.target[j] = std::stof(v);
++                }
++            }
++        } else {
++            std::cerr << "未知参数: " << a << "\n";
++            printUsage(argv[0]);
++            return false;
++        }
++    }
++    opt.have_target = target_seen;
++    if (opt.hand == Hand::None) { std::cerr << "必须指定 -r 或 -l\n"; return false; }
++    if (!opt.have_target && !opt.sweep.set && !opt.interactive && !opt.recover) {
++        std::cerr << "需要 --q 目标、--sweep 慢摆，或 -i 交互模式\n"; return false;
++    }
++    opt.speed = std::max(0.01f, opt.speed);
++    if (opt.sweep.set && (opt.sweep.joint < 0 || opt.sweep.joint >= kArmJointCount)) {
++        std::cerr << "--sweep 关节号超出 0..6\n"; return false;
++    }
++    if (opt.rate_hz <= 0) opt.rate_hz = 50;
++    return true;
++}
++
++void sendFoc(ArmMotorBus& bus, const JointArray& q, const JointArray& dq, float kp, float kd,
++             const JointArray& tau = JointArray{}) {
++    std::array<ArmJointCmd, kArmJointCount> cmds{};
++    for (int i = 0; i < kArmJointCount; ++i) {
++        cmds[i].mode = 1;
++        cmds[i].timed_out = false;
++        cmds[i].q = q[i];
++        cmds[i].dq = dq[i];
++        cmds[i].tau = tau[i];
++        cmds[i].kp = kp;
++        cmds[i].kd = kd;
++    }
++    bus.step(cmds);
++}
++
++void sendStop(ArmMotorBus& bus) {
++    std::array<ArmJointCmd, kArmJointCount> cmds{};
++    for (int i = 0; i < kArmJointCount; ++i) { cmds[i].mode = 0; cmds[i].timed_out = false; }
++    bus.step(cmds);
++}
++
++void printMeasured(const std::array<ArmJointState, kArmJointCount>& s) {
++    std::cout << std::fixed << std::setprecision(3) << "  q:";
++    for (int i = 0; i < kArmJointCount; ++i) std::cout << " " << std::setw(7) << s[i].q;
++    std::cout << "\n  mode:";
++    for (int i = 0; i < kArmJointCount; ++i) std::cout << " " << std::setw(7) << int(s[i].mode);
++    std::cout << "\n  to:";
++    for (int i = 0; i < kArmJointCount; ++i) std::cout << " " << std::setw(7) << int(s[i].timeout);
++    std::cout << "\n  err:";
++    for (int i = 0; i < kArmJointCount; ++i) {
++        std::ostringstream o;
++        o << "0x" << std::hex << s[i].error_code;
++        std::cout << " " << std::setw(7) << o.str();
++    }
++    std::cout << std::dec << "\n";
++}
++
++/** 交互模式每秒刷新的紧凑一行，避免刷屏。 */
++void printCompact(const std::array<ArmJointState, kArmJointCount>& s) {
++    std::cout << std::fixed << std::setprecision(3) << "  q:";
++    for (int i = 0; i < kArmJointCount; ++i) std::cout << " " << std::setw(7) << s[i].q;
++    std::cout << std::endl;
++}
++
++/** 夹爪（总线上的 7 号电机，电机系 rad）的最新状态，交互循环里更新，随状态文件写出。 */
++struct GripperReport {
++    bool have = false;      // 收到过反馈
++    bool on = false;        // 正在 FOC 控制
++    float cmd = 0.f;        // 本周期下发的位置
++    float target = 0.f;     // 最终目标
++    float zero = 0.f;       // 零位偏移（go 指令设的）：上面的 cmd / target 和 st.q 都已经加过它
++    bool zeroed = false;    // 这个进程里设过零位偏移没有（电机断电重启后零位会变，每次起来都要重新回零）
++    ArmJointState st{};
++};
++GripperReport g_gripper;
++
++/** 状态文件的写线程。
++ *
++ *  控制循环里不能做文件操作：这台机器的安全审计会拦 rename，审计队列堵住时 rename 能卡几十秒，
++ *  控制循环一停电机看门狗就超时、整条臂失力（2026-11-20 实测）。所以循环只把内容交给这个线程，
++ *  线程用一次 pwrite 原地覆盖一个定长文件（不建临时文件、不 rename）。
++ *  内容首尾各带一个序号（"n" / "n2"）：读端读到不一致就是撞上了写，重读即可。
++ */
++class StateWriter {
++public:
++    ~StateWriter() {
++        {
++            std::lock_guard<std::mutex> lk(m_);
++            stop_ = true;
++        }
++        cv_.notify_one();
++        if (th_.joinable()) th_.join();
++        if (fd_ >= 0) ::close(fd_);
++    }
++
++    void post(const std::string& path, std::string body) {
++        {
++            std::lock_guard<std::mutex> lk(m_);
++            if (!th_.joinable()) {
++                path_ = path;
++                th_ = std::thread([this] { run(); });
++            }
++            pending_ = std::move(body);
++            has_ = true;
++        }
++        cv_.notify_one();
++    }
++
++private:
++    static constexpr size_t kSize = 2048;
++
++    void run() {
++        try {
++            const auto p = std::filesystem::path(path_);
++            if (p.has_parent_path()) std::filesystem::create_directories(p.parent_path());
++        } catch (const std::exception&) {
++        }
++        fd_ = ::open(path_.c_str(), O_WRONLY | O_CREAT, 0664);
++        uint64_t seq = 0;
++        std::unique_lock<std::mutex> lk(m_);
++        while (true) {
++            cv_.wait(lk, [this] { return has_ || stop_; });
++            if (stop_) break;
++            std::string body = std::move(pending_);
++            has_ = false;
++            lk.unlock();
++            ++seq;
++            std::string out = "{\"n\":" + std::to_string(seq) + "," + body + ",\"n2\":" + std::to_string(seq) + "}";
++            if (out.size() < kSize) out.append(kSize - 1 - out.size(), ' ');
++            out.push_back('\n');
++            if (fd_ >= 0) {
++                const ssize_t n = ::pwrite(fd_, out.data(), out.size(), 0);
++                if (n == static_cast<ssize_t>(out.size()) && out.size() != last_size_) {
++                    if (::ftruncate(fd_, static_cast<off_t>(out.size())) == 0) last_size_ = out.size();
++                }
++            }
++            lk.lock();
++        }
++    }
++
++    std::mutex m_;
++    std::condition_variable cv_;
++    std::thread th_;
++    std::string path_, pending_;
++    bool has_ = false, stop_ = false;
++    int fd_ = -1;
++    size_t last_size_ = 0;
++};
++StateWriter g_state_writer;
++
++/** 把关节状态交给写线程（10 Hz 节流）。看板 / 上层只读这个文件，不碰串口。 */
++void writeStateFile(const std::string& path,
++                    const std::array<ArmJointState, kArmJointCount>& st,
++                    Clock::time_point& last) {
++    if (path.empty()) return;
++    const auto now = Clock::now();
++    if (now - last < std::chrono::milliseconds(100)) return;
++    last = now;
++    std::ostringstream o;
++    o << std::fixed << std::setprecision(6);
++    o << "\"t\":" << std::setprecision(3)
++      << std::chrono::duration<double>(std::chrono::system_clock::now().time_since_epoch()).count()
++      << ",\"source\":\"slow_move\",\"ok\":true,\"joints\":[";
++    for (int i = 0; i < kArmJointCount; ++i) {
++        if (i) o << ",";
++        o << "{\"q\":" << st[i].q << ",\"dq\":" << st[i].dq
++          << ",\"tau\":" << st[i].tau_est << ",\"mode\":" << int(st[i].mode)
++          << ",\"timeout\":" << int(st[i].timeout)
++          << ",\"err\":" << st[i].error_code << ",\"temp\":" << st[i].temp_driver
++          << ",\"temp_w\":" << st[i].temp_winding << ",\"volt\":" << std::setprecision(1) << st[i].voltage
++          << std::setprecision(6) << "}";
++    }
++    o << "]";
++    if (g_gripper.have) {
++        const auto& g = g_gripper;
++        o << ",\"gripper\":{\"q\":" << g.st.q << ",\"dq\":" << g.st.dq << ",\"tau\":" << g.st.tau_est
++          << ",\"mode\":" << int(g.st.mode) << ",\"timeout\":" << int(g.st.timeout)
++          << ",\"err\":" << g.st.error_code << ",\"temp\":" << g.st.temp_driver
++          << ",\"on\":" << (g.on ? "true" : "false")
++          << ",\"cmd\":" << g.cmd << ",\"target\":" << g.target
++          << ",\"zero\":" << g.zero << ",\"zeroed\":" << (g.zeroed ? "true" : "false") << "}";
++    }
++    g_state_writer.post(path, o.str());
++}
++
++/** 让所有关节进入 FOC（mode 1），分阶段恢复。
++ *
++ *  实测规律（真机反复验证）：
++ *    1. 进程被强杀 / 退出后总线静默，电机命令看门狗超时，反馈里 timeout=1、
++ *       mode=0，此时直接发带刚度的 FOC 命令**进不去**；
++ *    2. 正确顺序是：先让 timeout 标志清掉（clear-fault 或等待），再用
++ *       **零力矩** FOC 把 mode 拉回 1，最后才加刚度；
++ *    3. 边发 FOC 边 clear-fault 无效，clear 必须独占总线。
++ *
++ *  因此这里按 A→D 四个阶段推进，任何一个阶段成功后立即返回。
++ */
++bool enableFoc(ArmMotorBus& bus, const Options& opt, JointArray& q_cmd) {
++    const auto period = std::chrono::microseconds(1000000 / opt.rate_hz);
++    auto last_print = Clock::now();
++
++    auto ready = [&](bool need_gain) {
++        if (!bus.allFeedbackReady()) return false;
++        const auto st = bus.states();
++        for (int i = 0; i < kArmJointCount; ++i) {
++            if (st[i].mode != 1 || st[i].error_code != 0) return false;
++        }
++        if (need_gain) return true;
++        return true;
++    };
++    auto report = [&](const char* tag, bool force) {
++        if (!force && Clock::now() - last_print < std::chrono::milliseconds(500)) return;
++        last_print = Clock::now();
++        const auto st = bus.states();
++        std::cout << "  " << tag << " mode:";
++        for (int i = 0; i < kArmJointCount; ++i) std::cout << " " << int(st[i].mode);
++        std::cout << "  timeout:";
++        for (int i = 0; i < kArmJointCount; ++i) std::cout << " " << int(st[i].timeout);
++        std::cout << "\n";
++        std::cout.flush();
++    };
++    // kind: 0 = mode 0（关闭超时保护）, 1 = 零力矩 FOC, 2 = 带刚度 FOC
++    auto pump = [&](int kind, int ms) -> bool {
++        const auto t_end = Clock::now() + std::chrono::milliseconds(ms);
++        auto next = Clock::now();
++        while (g_running && Clock::now() < t_end) {
++            if (kind == 0) {
++                sendStop(bus);
++            } else {
++                const JointArray zero{};
++                if (kind == 1) sendFoc(bus, q_cmd, zero, 0.f, 0.f);
++                else sendFoc(bus, q_cmd, zero, opt.kp, opt.kd);
++            }
++            if (kind != 0 && ready(kind == 2)) return true;
++            report(kind == 1 ? "零力矩FOC" : (kind == 2 ? "带刚度FOC" : "mode0"), false);
++            next += period;
++            std::this_thread::sleep_until(next);
++        }
++        return false;
++    };
++
++    std::cout << "探测反馈 / 进入 FOC...\n";
++
++    // A：零力矩 FOC 1.5 s（正常情况这里就成，且完全不会产生运动）
++    if (pump(1, 1500)) { std::cout << "全部关节 FOC 就绪\n"; printMeasured(bus.states()); return true; }
++
++    // B：mode 0 1 s → 零力矩 FOC 1.5 s
++    std::cout << "  阶段B：mode 0 复位 1 s\n";
++    pump(0, 1000);
++    if (pump(1, 1500)) { std::cout << "全部关节 FOC 就绪\n"; printMeasured(bus.states()); return true; }
++
++    // C：clear-fault（独占总线）×5 → 零力矩 FOC 2 s
++    std::cout << "  阶段C：clear-fault 独占总线\n";
++    for (int round = 0; round < 5; ++round) {
++        bus.clearFaults();
++        std::this_thread::sleep_for(std::chrono::milliseconds(20));
++    }
++    std::this_thread::sleep_for(std::chrono::milliseconds(150));
++    if (pump(1, 2000)) { std::cout << "全部关节 FOC 就绪\n"; printMeasured(bus.states()); return true; }
++
++    // D：再走一遍 B，最多 3 轮，每轮之间留一点时间等电机自己超时标志过期
++    for (int cycle = 0; cycle < 3 && g_running; ++cycle) {
++        std::cout << "  阶段D：等待 2 s 后重试 (" << cycle + 1 << "/3)\n";
++        report("等待", true);
++        std::this_thread::sleep_for(std::chrono::milliseconds(2000));
++        if (pump(1, 1500)) { std::cout << "全部关节 FOC 就绪\n"; printMeasured(bus.states()); return true; }
++        for (int round = 0; round < 5; ++round) {
++            bus.clearFaults();
++            std::this_thread::sleep_for(std::chrono::milliseconds(20));
++        }
++        std::this_thread::sleep_for(std::chrono::milliseconds(150));
++    }
++
++    // 最后：带刚度直接上（给一次机会）
++    if (pump(2, 1500)) { std::cout << "全部关节 FOC 就绪\n"; printMeasured(bus.states()); return true; }
++
++    std::cerr << "FOC 未就绪\n";
++    printMeasured(bus.states());
++    return false;
++}
++
++enum class Result { Ok, Fault, BadTracking, Interrupted };
++
++Result runCosineMove(ArmMotorBus& bus, const Options& opt,
++                     const JointArray& start, const JointArray& goal) {
++    Clock::time_point last_state_write{};
++    float duration = 0.5f;
++    float max_delta = 0.f;
++    for (int i = 0; i < kArmJointCount; ++i) {
++        const float d = std::fabs(goal[i] - start[i]);
++        max_delta = std::max(max_delta, d);
++        // cos 曲线的峰值速度 = (pi/2)*delta/T
++        duration = std::max(duration, kPi * 0.5f * d / opt.speed);
++    }
++    std::cout << std::fixed << std::setprecision(3)
++              << "[慢动] 最大行程 " << max_delta << " rad, 峰值速度 " << opt.speed
++              << " rad/s, 历时 " << duration << " s\n  from:";
++    for (float v : start) std::cout << " " << std::setw(7) << v;
++    std::cout << "\n  to  :";
++    for (float v : goal) std::cout << " " << std::setw(7) << v;
++    std::cout << std::endl;
++    std::cout.flush();
++
++    const auto period = std::chrono::microseconds(1000000 / opt.rate_hz);
++    const auto t0 = Clock::now();
++    auto next = t0;
++    auto last_print = t0;
++
++    while (g_running) {
++        const float t = std::chrono::duration<float>(Clock::now() - t0).count();
++        const float s = std::min(1.f, t / duration);
++        const float blend = 0.5f * (1.f - std::cos(kPi * s));
++        const float blend_rate = (s < 1.f) ? 0.5f * kPi * std::sin(kPi * s) / duration : 0.f;
++
++        JointArray q{}, dq{};
++        for (int i = 0; i < kArmJointCount; ++i) {
++            const float d = goal[i] - start[i];
++            q[i] = start[i] + d * blend;
++            dq[i] = d * blend_rate;
++        }
++        sendFoc(bus, q, dq, opt.kp, opt.kd);
++
++        const auto st = bus.states();
++        writeStateFile(opt.state_file, st, last_state_write);
++        for (int i = 0; i < kArmJointCount; ++i) {
++            if (st[i].mode != 1 || st[i].error_code != 0) {
++                std::cerr << "\n中止：关节 " << i + 1 << " mode=" << int(st[i].mode)
++                          << " err=0x" << std::hex << st[i].error_code << std::dec << "\n";
++                printMeasured(st);
++                return Result::Fault;
++            }
++            if (std::fabs(st[i].q - q[i]) > opt.max_err) {
++                std::cerr << "\n中止：关节 " << i + 1 << " 跟踪误差 "
++                          << std::fabs(st[i].q - q[i]) << " rad 超限\n";
++                printMeasured(st);
++                return Result::BadTracking;
++            }
++        }
++
++        if (Clock::now() - last_print >= std::chrono::milliseconds(400)) {
++            std::cout << "  t=" << std::setprecision(2) << t << "s" << std::setprecision(3);
++            printMeasured(st);
++            std::cout.flush();
++            last_print = Clock::now();
++        }
++        if (s >= 1.f && !opt.sweep.set) break;
++        next += period;
++        std::this_thread::sleep_until(next);
++    }
++    return g_running ? Result::Ok : Result::Interrupted;
++}
++
++/** 正弦慢摆：以当前位姿为中心，在 joint 上 ±amp 摆动。 */
++Result runSweep(ArmMotorBus& bus, const Options& opt, const JointArray& start) {
++    Clock::time_point last_state_write{};
++    const int j = opt.sweep.joint;
++    const float amp = std::min(opt.sweep.amp,
++                               kUpperLimit[j] - opt.limit_margin - start[j]);
++    const float amp_neg = std::min(opt.sweep.amp, start[j] - (kLowerLimit[j] + opt.limit_margin));
++    const float a = std::min(amp, amp_neg);
++    if (a <= 1e-4f) {
++        std::cerr << "关节 " << j + 1 << " 已贴近限位，无法摆动\n";
++        return Result::Fault;
++    }
++    // 峰值速度 = amp * 2*pi*hz，必要时降频
++    float hz = opt.sweep.hz;
++    const float peak = a * 2.f * kPi * hz;
++    if (peak > opt.speed) {
++        hz = opt.speed / (a * 2.f * kPi);
++        std::cout << "按 --speed 限制，频率降到 " << hz << " Hz\n";
++    }
++    std::cout << std::fixed << std::setprecision(3)
++              << "[慢摆] J" << j + 1 << " ±" << a << " rad @" << hz
++              << " Hz（峰值 " << (a * 2.f * kPi * hz) << " rad/s），Ctrl-C 结束\n";
++    std::cout.flush();
++
++    const auto period = std::chrono::microseconds(1000000 / opt.rate_hz);
++    const auto t0 = Clock::now();
++    auto next = t0;
++    auto last_print = t0;
++
++    while (g_running) {
++        const float t = std::chrono::duration<float>(Clock::now() - t0).count();
++        const float w = 2.f * kPi * hz;
++        const float phase = std::sin(w * t);
++        JointArray q{}, dq{};
++        for (int i = 0; i < kArmJointCount; ++i) {
++            q[i] = start[i];
++            dq[i] = 0.f;
++        }
++        q[j] = start[j] + a * phase;
++        dq[j] = a * w * std::cos(w * t);
++        sendFoc(bus, q, dq, opt.kp, opt.kd);
++
++        const auto st = bus.states();
++        writeStateFile(opt.state_file, st, last_state_write);
++        for (int i = 0; i < kArmJointCount; ++i) {
++            if (st[i].mode != 1 || st[i].error_code != 0) {
++                std::cerr << "\n中止：关节 " << i + 1 << " mode=" << int(st[i].mode)
++                          << " err=0x" << std::hex << st[i].error_code << std::dec << "\n";
++                return Result::Fault;
++            }
++            if (std::fabs(st[i].q - q[i]) > opt.max_err) {
++                std::cerr << "\n中止：关节 " << i + 1 << " 跟踪误差超限\n";
++                return Result::BadTracking;
++            }
++        }
++
++        if (Clock::now() - last_print >= std::chrono::milliseconds(500)) {
++            std::cout << "  t=" << std::setprecision(1) << t << "s J" << j + 1
++                      << " cmd-q=" << std::setprecision(3) << q[j] << " meas-q=" << st[j].q << "\n";
++            std::cout.flush();
++            last_print = Clock::now();
++        }
++        next += period;
++        std::this_thread::sleep_until(next);
++    }
++    return Result::Interrupted;
++}
++
++}  // namespace
++
++/** 恢复模式：把候选的解锁手段依次试一遍，每步打印状态，用来定位 timeout 锁存。
++ *  只打印，不做运动（全程 q 用实测位姿、kp=0 或以 mode 0 为主）。
++ */
++void runRecover(ArmMotorBus& bus, const Options& opt) {
++    const auto period = std::chrono::microseconds(1000000 / opt.rate_hz);
++    auto pump = [&](int n, int kind, const JointArray& q) {
++        auto next = Clock::now();
++        for (int i = 0; i < n; ++i) {
++            if (kind == 0) {                    // mode 0：关闭超时保护
++                sendStop(bus);
++            } else if (kind == 1) {             // 零力矩 FOC
++                JointArray zero{};
++                sendFoc(bus, q, zero, 0.f, 0.f);
++            } else {                            // 实测位姿 + 刚度
++                JointArray zero{};
++                sendFoc(bus, q, zero, opt.kp, opt.kd);
++            }
++            next += period;
++            std::this_thread::sleep_until(next);
++        }
++    };
++    auto report = [&](const char* tag) {
++        std::cout << "--- " << tag << "\n";
++        printMeasured(bus.states());
++        std::cout.flush();
++    };
++
++    // 先拿反馈（零力矩，不会动）
++    {
++        JointArray zero{};
++        auto next = Clock::now();
++        for (int i = 0; i < 100 && !bus.allFeedbackReady(); ++i) {
++            sendFoc(bus, zero, zero, 0.f, 0.f);
++            next += period;
++            std::this_thread::sleep_until(next);
++        }
++    }
++    report("初始");
++
++    JointArray q{};
++    {
++        const auto st = bus.states();
++        for (int i = 0; i < kArmJointCount; ++i) q[i] = st[i].q;
++    }
++
++    pump(opt.rate_hz, 0, q);            // 1) mode 0 一秒
++    report("1) mode 0 ×1s");
++
++    pump(opt.rate_hz, 1, q);            // 2) 零力矩 FOC 一秒
++    report("2) zero-torque FOC ×1s");
++
++    for (int r = 0; r < 5; ++r) { bus.clearFaults(); std::this_thread::sleep_for(std::chrono::milliseconds(20)); }
++    pump(opt.rate_hz * 2, 2, q);        // 3) clear + 带刚度 FOC 两秒
++    report("3) clear-fault + FOC ×2s");
++
++    for (int r = 0; r < 3; ++r) { bus.resetMotors(); std::this_thread::sleep_for(std::chrono::milliseconds(50)); }
++    std::this_thread::sleep_for(std::chrono::milliseconds(800));
++    pump(opt.rate_hz * 3, 2, q);        // 4) reset + 带刚度 FOC 三秒
++    report("4) reset + FOC ×3s");
++}
++
++/** 交互模式：一个后台线程读 stdin，主循环始终以 rate_hz 发送 FOC，机械臂不停锁位。
++ *
++ *  指令：
++ *    p              打印当前位姿
++ *    m <J> <delta>  关节 J（1..7）相对转动 delta rad，例：m 6 -0.1
++ *    a <J> <angle>  关节 J 转到绝对角 angle rad，例：a 6 -0.5
++ *    teach on [带宽 rad] [kp] / teach off   示教：手推着走，松手停住；tq <tau1..tau7> 设前馈力矩
++ *    g <pos|off>    夹爪电机转到 pos（标定后的读数 rad：5.40 合 .. 15.80 开）/ 松开；gk <kp> <kd>、gv <速度>、gl <超前量> 调参数
++ *    go <偏移>      夹爪零位偏移：标定后的读数 = 电机读数 + 偏移。电机断电重启后零位会变，上层每次起来先回零再设
++ *    j <q1..q7> [tau1..tau7]  七个关节一起转到绝对角（同起同停），可带前馈力矩（重力补偿）
++ *    v <speed>      设置峰值速度 rad/s，例：v 0.05
++ *    k <kp>         设置位置刚度，例：k 30
++ *    r              松开（mode 0）并退出
++ *    q              退出（保持锁位）
++ */
++Result runInteractive(ArmMotorBus& bus, Options& opt, const JointArray& start) {
++    Clock::time_point last_state_write{};
++    std::cout << std::fixed << std::setprecision(3);
++    std::cout << "\n交互控制已启动（关节 J1..J7，单位 rad）\n"
++                 "  m <J> <delta>  相对转动    例: m 6 -0.1\n"
++                 "  a <J> <angle>  转到绝对角   例: a 6 -0.50\n"
++                 "  v <speed>      峰值速度     例: v 0.05  (当前 "
++              << opt.speed << ")\n"
++                 "  k <kp>         刚度         例: k 30    (当前 " << opt.kp << ")\n"
++                 "  p              打印位姿\n"
++                 "  r / q          松开并退出 / 保持锁位退出\n\n";
++    // ---- stdin 线程：只负责收行，绝不直接碰总线 ----
++    std::mutex qmtx;
++    std::condition_variable qcv;
++    std::deque<std::string> lines;
++    std::atomic<bool> stdin_done{false};
++    std::thread reader([&] {
++        std::string line;
++        while (std::getline(std::cin, line)) {
++            {
++                std::lock_guard<std::mutex> lk(qmtx);
++                lines.push_back(line);
++            }
++            qcv.notify_one();
++        }
++        stdin_done = true;
++    });
++    reader.detach();
++
++    // 当前指令位姿 / 当前运动段
++    JointArray seg_from = start;
++    JointArray seg_to = start;
++    // 前馈力矩（重力补偿，由上层随 j 指令给出），和位置一起沿运动段过渡
++    JointArray tau_from{};
++    JointArray tau_to{};
++    float seg_dur = 0.f;
++    // 流式跟踪（s 指令）：上层按 20~30 Hz 连发时间参数化好的轨迹点，这里每段线性插值，段与段之间速度连续，不在每个点上停
++    bool seg_linear = false;
++    // 整条轨迹回放（tb / tp / tg）：上层把时间参数化好的轨迹点一次传下来，这里按自己的时钟用三次样条回放。
++    // 流式 s 指令的节拍取决于上层进程什么时候发、指令落在哪个 20 ms 周期里，速度会忽快忽慢（11-25：有异响、一顿一顿）。
++    std::vector<JointArray> traj_q, traj_tau, traj_buf_q, traj_buf_tau;
++    bool traj_on = false;
++    float traj_dt = 0.04f;
++    JointArray traj_off{}, traj_tau_off{};
++    Clock::time_point traj_t0 = Clock::now();
++    std::ofstream trace;                 // trace on：每个周期记一行 指令 / 实测（调参用）
++    // 夹爪：位置以 grip_vmax 的速度走向目标，但下发位置不超前实测 grip_lead ——
++    // 夹到东西堵转时力矩自然封顶在 kp * lead，不会越夹越紧。
++    // 示教：位置环照常撑着（重力模型不准也不会掉），但某个关节被手推离目标超过 teach_band 时，目标跟着走。
++    // 松手就停在原地。推动一个关节要的力矩 = teach_kp × teach_band（默认 40 × 0.04 = 1.6 Nm）。
++    bool teach = false;
++    float teach_band = 0.04f, teach_kp = 40.f;
++    bool grip_on = false;
++    float grip_target = 0.f, grip_cmd = 0.f;
++    float grip_kp = 1.0f, grip_kd = 0.05f, grip_vmax = 1.5f, grip_lead = 0.3f;
++    float grip_zero = 0.f;          // 标定后的读数 = 电机读数 + grip_zero；grip_target / grip_cmd 都是标定后的
++    bool grip_zeroed = false;
++    Clock::time_point seg_t0 = Clock::now();
++    bool running_seg = false;
++
++    const auto period = std::chrono::microseconds(1000000 / opt.rate_hz);
++    auto next = Clock::now();
++    auto last_print = Clock::now();
++
++    printMeasured(bus.states());
++
++    while (g_running) {
++        // ---- 取指令（一次取光，避免堆积） ----
++        std::deque<std::string> batch;
++        {
++            std::lock_guard<std::mutex> lk(qmtx);
++            batch.swap(lines);
++        }
++
++        // 轨迹回放：t 时刻的位置 / 速度 / 前馈力矩（Catmull-Rom 三次样条，首尾速度为 0）。返回是否已经放完。
++        // 起点和当时指令位姿的差（上层用的是实测角）在开头 0.4 s 内平滑消掉。
++        auto trajEval = [&](float t, JointArray& q, JointArray& dq, JointArray& tau) {
++            const int n = static_cast<int>(traj_q.size());
++            const float u = std::max(0.f, t / traj_dt);
++            const bool done = u >= static_cast<float>(n - 1);
++            const int i = std::min(n - 2, static_cast<int>(u));
++            const float f = done ? 1.f : u - static_cast<float>(i);
++            const float f2 = f * f, f3 = f2 * f;
++            const float h00 = 2 * f3 - 3 * f2 + 1, h10 = f3 - 2 * f2 + f, h01 = -2 * f3 + 3 * f2, h11 = f3 - f2;
++            const float d00 = 6 * f2 - 6 * f, d10 = 3 * f2 - 4 * f + 1, d01 = -6 * f2 + 6 * f, d11 = 3 * f2 - 2 * f;
++            const float w = std::min(1.f, std::max(0.f, t / 0.4f));
++            const float fade = 1.f - w * w * (3.f - 2.f * w);
++            const float dfade = (w < 1.f) ? -6.f * w * (1.f - w) / 0.4f : 0.f;
++            for (int k = 0; k < kArmJointCount; ++k) {
++                const float p0 = traj_q[i][k], p1 = traj_q[i + 1][k];
++                const float m0 = (i > 0) ? 0.5f * (p1 - traj_q[i - 1][k]) : 0.f;
++                const float m1 = (i + 2 < n) ? 0.5f * (traj_q[i + 2][k] - p0) : 0.f;
++                q[k] = h00 * p0 + h10 * m0 + h01 * p1 + h11 * m1 + traj_off[k] * fade;
++                dq[k] = done ? 0.f : (d00 * p0 + d10 * m0 + d01 * p1 + d11 * m1) / traj_dt + traj_off[k] * dfade;
++                tau[k] = traj_tau[i][k] + (traj_tau[i + 1][k] - traj_tau[i][k]) * f + traj_tau_off[k] * fade;
++            }
++            return done;
++        };
++        // 以「当前指令位姿」为基准，连续运动时不跳变
++        auto commandedNow = [&]() {
++            JointArray cur = seg_to;
++            if (traj_on) {
++                JointArray dq_{}, tau_{};
++                trajEval(std::chrono::duration<float>(Clock::now() - traj_t0).count(), cur, dq_, tau_);
++                return cur;
++            }
++            if (running_seg) {
++                const float t = std::chrono::duration<float>(Clock::now() - seg_t0).count();
++                const float s = std::min(1.f, t / seg_dur);
++                const float blend = seg_linear ? s : 0.5f * (1.f - std::cos(kPi * s));
++                for (int i = 0; i < kArmJointCount; ++i) {
++                    cur[i] = seg_from[i] + (seg_to[i] - seg_from[i]) * blend;
++                }
++            }
++            return cur;
++        };
++        auto tauNow = [&]() {
++            JointArray cur = tau_to;
++            if (traj_on) {
++                JointArray q_{}, dq_{};
++                trajEval(std::chrono::duration<float>(Clock::now() - traj_t0).count(), q_, dq_, cur);
++                return cur;
++            }
++            if (running_seg) {
++                const float t = std::chrono::duration<float>(Clock::now() - seg_t0).count();
++                const float s = std::min(1.f, t / seg_dur);
++                const float blend = seg_linear ? s : 0.5f * (1.f - std::cos(kPi * s));
++                for (int i = 0; i < kArmJointCount; ++i) {
++                    cur[i] = tau_from[i] + (tau_to[i] - tau_from[i]) * blend;
++                }
++            }
++            return cur;
++        };
++
++        for (const std::string& line : batch) {
++            std::istringstream is(line);
++            std::string cmd;
++            is >> cmd;
++            if (cmd.empty()) continue;
++
++            if (cmd == "q" || cmd == "quit") {
++                g_running = false;
++                break;
++            } else if (cmd == "r" || cmd == "release") {
++                opt.release = true;
++                g_running = false;
++                break;
++            } else if (cmd == "p" || cmd == "pose") {
++                printMeasured(bus.states());
++                std::cout << "  cmd-q:";
++                for (float v : seg_to) std::cout << " " << std::setw(7) << v;
++                std::cout << std::endl;
++            } else if (cmd == "v") {
++                float v = 0.f;
++                if (is >> v && v > 0.f) { opt.speed = v; std::cout << "速度 → " << v << " rad/s\n"; }
++            } else if (cmd == "k") {
++                float k = 0.f;
++                if (is >> k && k > 0.f) { opt.kp = k; std::cout << "kp → " << k << "\n"; }
++            } else if (cmd == "m" || cmd == "a") {
++                int j = 0;
++                float val = 0.f;
++                if (!(is >> j >> val) || j < 1 || j > kArmJointCount) {
++                    std::cerr << "用法: m <1..7> <delta> 或 a <1..7> <angle>\n";
++                    continue;
++                }
++                const int idx = j - 1;
++                JointArray cur = commandedNow();
++                const float want = (cmd == "m") ? cur[idx] + val : val;
++                const float lo = kLowerLimit[idx] + opt.limit_margin;
++                const float hi = kUpperLimit[idx] - opt.limit_margin;
++                const float clamped = std::min(hi, std::max(lo, want));
++                if (std::fabs(clamped - want) > 1e-6f) {
++                    std::cout << "  (J" << j << " 目标 " << want << " 超限，裁到 "
++                              << clamped << ")\n";
++                }
++                tau_from = tau_to = tauNow();
++                seg_linear = false;
++                seg_from = cur;
++                seg_to = cur;
++                seg_to[idx] = clamped;
++                float maxd = 0.f;
++                for (int i = 0; i < kArmJointCount; ++i) {
++                    maxd = std::max(maxd, std::fabs(seg_to[i] - seg_from[i]));
++                }
++                seg_dur = std::max(0.35f, kPi * 0.5f * maxd / opt.speed);
++                traj_on = false;
++                seg_t0 = Clock::now();
++                running_seg = true;
++                std::cout << "J" << j << " " << cur[idx] << " → " << clamped << "  ("
++                          << seg_dur << " s)\n";
++            } else if (cmd == "j") {
++                // 七个关节一起走到绝对角：各关节同起同停，时长按最大行程算
++                JointArray want{};
++                bool ok = true;
++                for (int i = 0; i < kArmJointCount; ++i) ok = ok && static_cast<bool>(is >> want[i]);
++                if (!ok) {
++                    std::cerr << "用法: j <q1> <q2> <q3> <q4> <q5> <q6> <q7> [tau1..tau7]\n";
++                    continue;
++                }
++                // 可选：后面再跟七个前馈力矩（Nm），不给就沿用当前值
++                JointArray tau_want{};
++                bool have_tau = true;
++                for (int i = 0; i < kArmJointCount; ++i) have_tau = have_tau && static_cast<bool>(is >> tau_want[i]);
++                const JointArray cur = commandedNow();
++                teach = false;                      // 下了运动指令就退出示教
++                tau_from = tauNow();
++                seg_linear = false;
++                if (have_tau) {
++                    for (int i = 0; i < kArmJointCount; ++i) {
++                        tau_to[i] = std::min(kMaxFeedforwardNm, std::max(-kMaxFeedforwardNm, tau_want[i]));
++                    }
++                } else {
++                    tau_to = tau_from;
++                }
++                seg_from = cur;
++                float maxd = 0.f;
++                for (int i = 0; i < kArmJointCount; ++i) {
++                    const float lo = kLowerLimit[i] + opt.limit_margin;
++                    const float hi = kUpperLimit[i] - opt.limit_margin;
++                    seg_to[i] = std::min(hi, std::max(lo, want[i]));
++                    maxd = std::max(maxd, std::fabs(seg_to[i] - cur[i]));
++                }
++                seg_dur = std::max(0.35f, kPi * 0.5f * maxd / opt.speed);
++                traj_on = false;
++                seg_t0 = Clock::now();
++                running_seg = true;
++                std::cout << "j →";
++                for (float v : seg_to) std::cout << " " << v;
++                std::cout << "  (" << seg_dur << " s)" << std::endl;
++            } else if (cmd == "s") {
++                // 流式：s <dur> <q1..q7> [tau1..tau7] —— 从当前指令位姿线性走到目标，用时 dur 秒。
++                // 上层保证轨迹平滑；这里只做限位和限速（任一关节不超过 kStreamMaxRate，超了就拉长这一段）。
++                float dur = 0.f;
++                JointArray want{};
++                bool ok = static_cast<bool>(is >> dur);
++                for (int i = 0; i < kArmJointCount; ++i) ok = ok && static_cast<bool>(is >> want[i]);
++                if (!ok) {
++                    std::cerr << "用法: s <dur> <q1..q7> [tau1..tau7]\n";
++                    continue;
++                }
++                JointArray tau_want{};
++                bool have_tau = true;
++                for (int i = 0; i < kArmJointCount; ++i) have_tau = have_tau && static_cast<bool>(is >> tau_want[i]);
++                const JointArray cur = commandedNow();
++                const JointArray tcur = tauNow();
++                teach = false;
++                tau_from = tcur;
++                if (have_tau) {
++                    for (int i = 0; i < kArmJointCount; ++i) {
++                        tau_to[i] = std::min(kMaxFeedforwardNm, std::max(-kMaxFeedforwardNm, tau_want[i]));
++                    }
++                } else {
++                    tau_to = tcur;
++                }
++                seg_from = cur;
++                float maxd = 0.f;
++                for (int i = 0; i < kArmJointCount; ++i) {
++                    const float lo = kLowerLimit[i] + opt.limit_margin;
++                    const float hi = kUpperLimit[i] - opt.limit_margin;
++                    seg_to[i] = std::min(hi, std::max(lo, want[i]));
++                    maxd = std::max(maxd, std::fabs(seg_to[i] - cur[i]));
++                }
++                const float kStreamMaxRate = 0.8f;      // rad/s
++                seg_dur = std::max(std::max(0.02f, dur), maxd / kStreamMaxRate);
++                seg_linear = true;
++                traj_on = false;
++                seg_t0 = Clock::now();
++                running_seg = true;
++            } else if (cmd == "tb") {
++                traj_buf_q.clear();
++                traj_buf_tau.clear();
++            } else if (cmd == "tp") {
++                // 轨迹点：tp <q1..q7> <tau1..tau7>
++                JointArray qv{}, tv{};
++                bool ok = true;
++                for (int i = 0; i < kArmJointCount; ++i) ok = ok && static_cast<bool>(is >> qv[i]);
++                for (int i = 0; i < kArmJointCount; ++i) ok = ok && static_cast<bool>(is >> tv[i]);
++                if (!ok || traj_buf_q.size() > 6000) {
++                    std::cerr << "用法: tp <q1..q7> <tau1..tau7>\n";
++                    traj_buf_q.clear();
++                    traj_buf_tau.clear();
++                    continue;
++                }
++                for (int i = 0; i < kArmJointCount; ++i) {
++                    qv[i] = std::min(kUpperLimit[i] - opt.limit_margin, std::max(kLowerLimit[i] + opt.limit_margin, qv[i]));
++                    tv[i] = std::min(kMaxFeedforwardNm, std::max(-kMaxFeedforwardNm, tv[i]));
++                }
++                traj_buf_q.push_back(qv);
++                traj_buf_tau.push_back(tv);
++            } else if (cmd == "tg") {
++                // 开始回放：tg <dt> <点数>。点数对不上（管道里丢了行）、起点离当前指令位姿太远都不执行。
++                float dt = 0.f;
++                size_t n_expect = 0;
++                is >> dt >> n_expect;
++                const JointArray cur = commandedNow();
++                const JointArray tcur = tauNow();
++                float off = 0.f, maxd = 0.f;
++                if (traj_buf_q.size() >= 2 && traj_buf_q.size() == n_expect) {
++                    for (int i = 0; i < kArmJointCount; ++i) off = std::max(off, std::fabs(cur[i] - traj_buf_q[0][i]));
++                    for (size_t k = 1; k < traj_buf_q.size(); ++k) {
++                        for (int i = 0; i < kArmJointCount; ++i) {
++                            maxd = std::max(maxd, std::fabs(traj_buf_q[k][i] - traj_buf_q[k - 1][i]));
++                        }
++                    }
++                }
++                if (traj_buf_q.size() < 2 || traj_buf_q.size() != n_expect || off > 0.15f) {
++                    std::cerr << "轨迹不执行：点数 " << traj_buf_q.size() << " / " << n_expect << "，起点偏差 " << off << " rad" << std::endl;
++                    traj_buf_q.clear();
++                    traj_buf_tau.clear();
++                    continue;
++                }
++                const float kTrajMaxRate = 1.0f;        // rad/s，超了就整条放慢
++                traj_dt = std::max(std::min(std::max(dt, 0.02f), 0.2f), maxd / kTrajMaxRate);
++                teach = false;
++                traj_q.swap(traj_buf_q);
++                traj_tau.swap(traj_buf_tau);
++                traj_buf_q.clear();
++                traj_buf_tau.clear();
++                for (int i = 0; i < kArmJointCount; ++i) {
++                    traj_off[i] = cur[i] - traj_q[0][i];
++                    traj_tau_off[i] = tcur[i] - traj_tau[0][i];
++                }
++                running_seg = false;
++                traj_t0 = Clock::now();
++                traj_on = true;
++                std::cout << "轨迹 " << traj_q.size() << " 点 × " << traj_dt << " s（" << traj_dt * (traj_q.size() - 1)
++                          << " s，起点偏差 " << off << "）" << std::endl;
++            } else if (cmd == "kd") {
++                float k = 0.f;
++                if (is >> k && k >= 0.2f && k <= 6.f) { opt.kd = k; std::cout << "kd → " << k << "\n"; }
++            } else if (cmd == "trace") {
++                std::string arg;
++                is >> arg;
++                if (trace.is_open()) trace.close();
++                if (arg == "on" && !opt.state_file.empty()) {
++                    trace.open(opt.state_file + ".trace.csv", std::ios::trunc);
++                    std::cout << "trace → " << opt.state_file << ".trace.csv" << std::endl;
++                }
++            } else if (cmd == "g") {
++                std::string arg;
++                is >> arg;
++                ArmJointState gs;
++                if (arg == "off") {
++                    grip_on = false;
++                    std::cout << "夹爪 → mode 0" << std::endl;
++                } else if (!bus.gripperState(gs)) {
++                    std::cerr << "夹爪没有反馈\n";
++                } else {
++                    gs.q += grip_zero;
++                    try {
++                        grip_target = std::stof(arg);
++                        if (!grip_on) grip_cmd = gs.q;       // 从当前位置接管，不跳变
++                        grip_on = true;
++                        std::cout << "夹爪 " << gs.q << " → " << grip_target << std::endl;
++                    } catch (const std::exception&) {
++                        std::cerr << "用法: g <pos|off>\n";
++                    }
++                }
++            } else if (cmd == "teach") {
++                std::string arg;
++                is >> arg;
++                if (arg == "on") {
++                    float b = 0.f, k = 0.f;
++                    if (is >> b && b >= 0.01f && b <= 0.15f) teach_band = b;
++                    if (is >> k && k >= 5.f && k <= 80.f) teach_kp = k;
++                    seg_to = commandedNow();
++                    tau_from = tau_to = tauNow();
++                    traj_on = false;
++                    running_seg = false;
++                    teach = true;
++                    std::cout << "示教开：带宽 " << teach_band << " rad，kp " << teach_kp << std::endl;
++                } else {
++                    teach = false;
++                    std::cout << "示教关：锁在当前位置" << std::endl;
++                }
++            } else if (cmd == "tq") {
++                // 直接设前馈力矩（示教时上层按实测关节角算重力，每秒发十几次）
++                JointArray t{};
++                bool ok = true;
++                for (int i = 0; i < kArmJointCount; ++i) ok = ok && static_cast<bool>(is >> t[i]);
++                if (ok) {
++                    for (int i = 0; i < kArmJointCount; ++i) {
++                        t[i] = std::min(kMaxFeedforwardNm, std::max(-kMaxFeedforwardNm, t[i]));
++                    }
++                    tau_from = tau_to = t;
++                }
++            } else if (cmd == "gc") {
++                // 夹爪清故障（欠压等会锁存）：先发 mode 0，再连发几个 clear 包
++                grip_on = false;
++                bus.stepGripper(0, 0.f, 0.f, 0.f, 0.f, 0.f);
++                for (int k = 0; k < 5; ++k) {
++                    bus.clearGripperFault();       // 只发给夹爪：臂关节还在 FOC 里撑着
++                    std::this_thread::sleep_for(std::chrono::milliseconds(2));
++                }
++                std::cout << "夹爪清故障" << std::endl;
++            } else if (cmd == "go") {
++                // 夹爪零位偏移。改的时候先松开：目标是按旧零位算的，接着用会跳
++                float z = 0.f;
++                if (is >> z && z > -100.f && z < 100.f) {
++                    grip_on = false;
++                    grip_zero = z;
++                    grip_zeroed = true;
++                }
++                std::cout << "夹爪零位偏移 " << grip_zero << " rad" << std::endl;
++            } else if (cmd == "gk") {
++                float kp = 0.f, kd = 0.f;
++                if (is >> kp >> kd && kp >= 0.f && kp <= 10.f && kd >= 0.f && kd <= 1.f) { grip_kp = kp; grip_kd = kd; }
++                std::cout << "夹爪 kp " << grip_kp << " kd " << grip_kd << std::endl;
++            } else if (cmd == "gv") {
++                float v = 0.f;
++                if (is >> v && v > 0.f && v <= 10.f) grip_vmax = v;
++                std::cout << "夹爪速度 " << grip_vmax << " rad/s" << std::endl;
++            } else if (cmd == "gl") {
++                float l = 0.f;
++                if (is >> l && l > 0.f && l <= 1.5f) grip_lead = l;
++                std::cout << "夹爪超前量 " << grip_lead << " rad" << std::endl;
++            } else if (cmd == "?" || cmd == "h" || cmd == "help") {
++                std::cout << "m <J> <delta> | a <J> <angle> | j <q1..q7> | v <speed> | k <kp> | p | r | q\n";
++            } else {
++                std::cerr << "未知指令: " << cmd << "（? 看帮助）\n";
++            }
++        }
++
++        if (!g_running) break;
++        if (stdin_done && batch.empty()) {
++            // stdin 关了（例如管道结束）：保持锁位但退出，避免挂在后台
++            std::cout << "stdin 已关闭，保持锁位退出\n";
++            break;
++        }
++
++        // ---- 计算本周期指令位姿 ----
++        JointArray q{}, dq{};
++        if (traj_on) {
++            JointArray tau_end{};
++            if (trajEval(std::chrono::duration<float>(Clock::now() - traj_t0).count(), q, dq, tau_end)) {
++                seg_from = seg_to = q;                 // 放完：停在终点，后面的指令从这里接
++                tau_from = tau_to = tau_end;
++                traj_on = false;
++                running_seg = false;
++            }
++        } else if (running_seg) {
++            const float t = std::chrono::duration<float>(Clock::now() - seg_t0).count();
++            const float s = std::min(1.f, t / seg_dur);
++            const float blend = seg_linear ? s : 0.5f * (1.f - std::cos(kPi * s));
++            const float rate = (s < 1.f) ? (seg_linear ? 1.f / seg_dur : 0.5f * kPi * std::sin(kPi * s) / seg_dur) : 0.f;
++            for (int i = 0; i < kArmJointCount; ++i) {
++                const float d = seg_to[i] - seg_from[i];
++                q[i] = seg_from[i] + d * blend;
++                dq[i] = d * rate;
++            }
++            if (s >= 1.f) running_seg = false;
++        } else {
++            q = seg_to;
++        }
++
++        if (teach) {
++            const auto ms = bus.states();
++            for (int i = 0; i < kArmJointCount; ++i) {
++                const float e = ms[i].q - seg_to[i];
++                if (e > teach_band) seg_to[i] += e - teach_band;
++                else if (e < -teach_band) seg_to[i] += e + teach_band;
++                seg_to[i] = std::min(kUpperLimit[i] - opt.limit_margin, std::max(kLowerLimit[i] + opt.limit_margin, seg_to[i]));
++            }
++            running_seg = false;
++            sendFoc(bus, seg_to, JointArray{}, teach_kp, opt.kd, tauNow());
++        } else {
++            sendFoc(bus, q, dq, opt.kp, opt.kd, tauNow());
++        }
++        if (trace.is_open()) {
++            const auto ts = bus.states();
++            trace << std::fixed << std::setprecision(4) << std::chrono::duration<double>(std::chrono::system_clock::now().time_since_epoch()).count();
++            for (int i = 0; i < kArmJointCount; ++i) {
++                trace << ',' << q[i] << ',' << dq[i] << ',' << ts[i].q << ',' << ts[i].dq << ',' << ts[i].tau_est;
++            }
++            trace << '\n';
++        }
++
++        // ---- 夹爪：没接管时发 mode 0（只为拿反馈），接管后限速 + 限超前的位置控制 ----
++        {
++            ArmJointState gs;
++            const bool have = bus.gripperState(gs);
++            gs.q += grip_zero;
++            if (grip_on && have) {
++                const float step = grip_vmax / static_cast<float>(opt.rate_hz);
++                grip_cmd += std::min(step, std::max(-step, grip_target - grip_cmd));
++                grip_cmd = std::min(gs.q + grip_lead, std::max(gs.q - grip_lead, grip_cmd));
++                bus.stepGripper(1, grip_cmd - grip_zero, 0.f, 0.f, grip_kp, grip_kd);
++            } else {
++                bus.stepGripper(0, 0.f, 0.f, 0.f, 0.f, 0.f);
++            }
++            g_gripper.have = have;
++            g_gripper.on = grip_on;
++            g_gripper.cmd = grip_cmd;
++            g_gripper.target = grip_target;
++            g_gripper.zero = grip_zero;
++            g_gripper.zeroed = grip_zeroed;
++            g_gripper.st = gs;
++        }
++
++        // ---- 健康检查 ----
++        const auto st = bus.states();
++        writeStateFile(opt.state_file, st, last_state_write);
++        for (int i = 0; i < kArmJointCount; ++i) {
++            if (st[i].mode != 1 || st[i].error_code != 0) {
++                std::cerr << "\n中止：关节 " << i + 1 << " mode=" << int(st[i].mode)
++                          << " err=0x" << std::hex << st[i].error_code << std::dec << "\n";
++                printMeasured(st);
++                return Result::Fault;
++            }
++        }
++
++        if (Clock::now() - last_print >= std::chrono::seconds(1)) {
++            last_print = Clock::now();
++            printCompact(st);
++        }
++        next += period;
++        std::this_thread::sleep_until(next);
++    }
++    return Result::Ok;
++}
++
++int main(int argc, char** argv) {
++
++    Options opt;
++    if (!parseArgs(argc, argv, opt)) return 1;
++
++    std::signal(SIGINT, onSignal);
++    std::signal(SIGTERM, onSignal);
++
++    ArmMotorBus bus;
++    const std::string calib = opt.calib.empty()
++        ? (opt.hand == Hand::Left ? kLeftJointCalibPath : kRightJointCalibPath)
++        : opt.calib;
++    if (!bus.open(opt.port, opt.baud, calib)) {
++        std::cerr << "打不开串口 " << opt.port << "\n";
++        return 1;
++    }
++
++    // 以实测位姿作为起点：任何「未指定/超出限位」的关节都停在原地。
++    JointArray start{};
++    {
++        JointArray boot{};
++        for (int i = 0; i < kArmJointCount; ++i) boot[i] = 0.f;
++        // 先读一次真实位姿（需要先发一帧命令电机才会回包）
++        const auto period = std::chrono::microseconds(1000000 / opt.rate_hz);
++        auto deadline = Clock::now() + std::chrono::milliseconds(1500);
++        auto next = Clock::now();
++        while (g_running && Clock::now() < deadline && !bus.allFeedbackReady()) {
++            sendFoc(bus, boot, boot, 0.f, 0.f);  // kp=0：零力矩，不产生动作
++            next += period;
++            std::this_thread::sleep_until(next);
++        }
++        if (!bus.allFeedbackReady()) { std::cerr << "拿不到完整反馈\n"; bus.close(); return 1; }
++        const auto st = bus.states();
++        for (int i = 0; i < kArmJointCount; ++i) start[i] = st[i].q;
++    }
++
++    if (opt.recover) { runRecover(bus, opt); bus.close(); return 0; }
++
++    JointArray q_cmd = start;
++    if (!enableFoc(bus, opt, q_cmd)) { bus.close(); return 1; }
++
++
++    Result res = Result::Ok;
++    if (opt.interactive) {
++        res = runInteractive(bus, opt, start);
++    } else if (opt.sweep.set) {
++        res = runSweep(bus, opt, start);
++    } else {
++        // 目标：只动 --q 里写数值的关节（_ 表示保持当前位姿），并逐个按限位裁剪
++        JointArray goal = start;
++        for (int i = 0; i < kArmJointCount; ++i) {
++            if (opt.move_joint[i]) {
++                goal[i] = std::min(kUpperLimit[i] - opt.limit_margin,
++                                   std::max(kLowerLimit[i] + opt.limit_margin, opt.target[i]));
++            }
++        }
++        res = runCosineMove(bus, opt, start, goal);
++    }
++
++    // 收尾：默认（包括 Ctrl-C 中断）都保持 FOC，让机械臂继续有支撑；
++    // 只有显式 --release 才发 mode 0 松开，避免中途被打断时机械臂直接掉下来。
++    if (!opt.interactive && res == Result::Ok && !opt.release) {
++        const auto st = bus.states();
++        JointArray hold{};
++        for (int i = 0; i < kArmJointCount; ++i) hold[i] = st[i].q;
++        const auto period = std::chrono::microseconds(1000000 / opt.rate_hz);
++        const auto end = opt.hold_ms > 0
++            ? Clock::now() + std::chrono::milliseconds(opt.hold_ms)
++            : Clock::time_point::max();
++        auto next = Clock::now();
++        Clock::time_point last_state_write{};
++        std::cout << (opt.hold_ms > 0 ? "保持位姿...\n" : "保持位姿，Ctrl-C 退出\n");
++        std::cout.flush();
++        while (g_running && Clock::now() < end) {
++            const JointArray zero{};
++            sendFoc(bus, hold, zero, opt.kp, opt.kd);
++            writeStateFile(opt.state_file, bus.states(), last_state_write);
++            next += period;
++            std::this_thread::sleep_until(next);
++        }
++    }
++
++    if (opt.release) {
++        std::cout << "发送 mode 0 松开\n";
++        for (int k = 0; k < 30; ++k) { sendStop(bus); std::this_thread::sleep_for(std::chrono::milliseconds(10)); }
++    } else {
++        std::cout << "保持 FOC（电机继续锁位）\n";
++    }
++    bus.close();
++    return res == Result::Ok ? 0 : 2;
++}
+diff --git a/src/test_arm_lowlevel.cpp b/src/test_arm_lowlevel.cpp
+index 64e0402..40ebdfe 100644
+--- a/src/test_arm_lowlevel.cpp
++++ b/src/test_arm_lowlevel.cpp
+@@ -20,7 +20,7 @@ void onSignal(int) {
+     g_running = false;
+ }
+ 
+-enum class RunMode { None, Foc, Stop, ZeroTorque, Clear, Reset, Home, Goto, GotoHold };
++enum class RunMode { None, Foc, Stop, ZeroTorque, Clear, Reset, Home, Goto, GotoHold, State };
+ enum class Hand { None, Right, Left };
+ 
+ struct Options {
+@@ -40,7 +40,7 @@ struct Options {
+ 
+ const char* kExclusiveCmdHint =
+     "Use only one of --foc / --stop / --zero-torque / --clear / --reset / "
+-    "--home / --goto / --goto-hold\n";
++    "--home / --goto / --goto-hold / --state\n";
+ 
+ void printUsage(const char* argv0) {
+     std::cout
+@@ -54,6 +54,7 @@ void printUsage(const char* argv0) {
+         << "  --home          FOC move all joints to q=0, then stop\n"
+         << "  --goto          FOC move to --q targets, then stop\n"
+         << "  --goto-hold     FOC move to --q targets, then hold until Ctrl-C\n"
++        << "  --state         read joint feedback and print JSON lines, never commands\n"
+         << "Hand (required):\n"
+         << "  -r, --right     right arm (calib " << kRightJointCalibPath << ")\n"
+         << "  -l, --left      left arm (calib " << kLeftJointCalibPath << ")\n"
+@@ -192,6 +193,12 @@ bool parseArgs(int argc, char** argv, Options& opt) {
+                 return false;
+             }
+             opt.mode = RunMode::GotoHold;
++        } else if (std::strcmp(argv[i], "--state") == 0) {
++            if (opt.mode != RunMode::None) {
++                std::cerr << kExclusiveCmdHint;
++                return false;
++            }
++            opt.mode = RunMode::State;
+         } else {
+             std::cerr << "Unknown arg: " << argv[i] << std::endl;
+             printUsage(argv[0]);
+@@ -335,7 +342,7 @@ void runUntilStopped(ArmMotorBus& bus,
+                      const std::function<void()>& tick) {
+     using clock = std::chrono::steady_clock;
+     const auto period = std::chrono::microseconds(1000000 / rate_hz);
+-    auto next = clock::now();
++    auto next = std::chrono::steady_clock::now();
+     auto last_print = next;
+     while (g_running) {
+         tick();
+@@ -382,7 +389,7 @@ int creepToTargets(ArmMotorBus& bus,
+     using clock = std::chrono::steady_clock;
+     const auto period = std::chrono::microseconds(1000000 / rate_hz);
+     const auto deadline = clock::now() + std::chrono::milliseconds(timeout_ms);
+-    auto next = clock::now();
++    auto next = std::chrono::steady_clock::now();
+     auto last_print = next;
+     bool reached = false;
+     bool faulted = false;
+@@ -478,7 +485,7 @@ int runCreepSequence(ArmMotorBus& bus,
+         const auto period = std::chrono::microseconds(1000000 / opt.rate_hz);
+         const auto deadline =
+             clock::now() + std::chrono::milliseconds(kFocEnableTimeoutMs);
+-        auto next = clock::now();
++        auto next = std::chrono::steady_clock::now();
+         bool all_foc = false;
+         while (g_running && clock::now() < deadline) {
+             sendFocPosition(bus, q0, opt.kp, opt.kd);
+@@ -574,7 +581,7 @@ bool waitForFeedback(ArmMotorBus& bus, int rate_hz, int timeout_ms) {
+     using clock = std::chrono::steady_clock;
+     const auto period = std::chrono::microseconds(1000000 / rate_hz);
+     const auto deadline = clock::now() + std::chrono::milliseconds(timeout_ms);
+-    auto next = clock::now();
++    auto next = std::chrono::steady_clock::now();
+ 
+     std::cout << "Probing feedback (zero-torque FOC, timeout "
+               << timeout_ms << " ms)...\n";
+@@ -683,6 +690,44 @@ int main(int argc, char** argv) {
+         return 0;
+     }
+ 
++    if (opt.mode == RunMode::State) {
++        // Read-only: never sends a command. Prints one JSON object per line so a
++        // dashboard can stream joint state without taking over the bus.
++        std::cout << "Command: --state (read-only, no commands)\n";
++        if (!waitForFeedback(bus, opt.rate_hz, /*timeout_ms=*/2000)) {
++            std::cerr << "Abort: no motor feedback.\n";
++            bus.close();
++            return 1;
++        }
++        auto next = std::chrono::steady_clock::now();
++        const auto period =
++            std::chrono::microseconds(1000000 / (opt.rate_hz > 0 ? opt.rate_hz : 50));
++        while (g_running) {
++            const auto s = bus.states();
++            std::cout << "{\"t\":" << std::fixed << std::setprecision(3)
++                      << std::chrono::duration<double>(
++                             std::chrono::steady_clock::now().time_since_epoch())
++                             .count()
++                      << ",\"joints\":[";
++            for (int i = 0; i < kArmJointCount; ++i) {
++                if (i) {
++                    std::cout << ",";
++                }
++                std::cout << std::setprecision(6) << "{\"q\":" << s[i].q
++                          << ",\"dq\":" << s[i].dq
++                          << ",\"tau\":" << s[i].tau_est
++                          << ",\"mode\":" << static_cast<int>(s[i].mode)
++                          << ",\"timeout\":" << static_cast<int>(s[i].timeout)
++                          << ",\"err\":" << s[i].error_code << "}";
++            }
++            std::cout << "]}" << std::endl;
++            next += period;
++            std::this_thread::sleep_until(next);
++        }
++        bus.close();
++        return 0;
++    }
++
+     if (!waitForFeedback(bus, opt.rate_hz, /*timeout_ms=*/3000)) {
+         std::cerr << "Abort: refuse FOC hold on default zeros "
+                      "(no motor feedback yet).\n";

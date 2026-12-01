@@ -1,0 +1,198 @@
+{
+ "version": 14,
+ "name": "洗漱台整理 · 阶段二",
+ "doc": "每一轮：look（看）→ 对 order 里的每件：plan（整条路规划）→ act（执行 skill）→ verify（复看）→ 失败则重试。改这里的参数不用改代码，保存后下一轮生效。 settings.verify：llm = 每步做完把两路画面发给多模态模型判成没成，把握低于 judge_conf 就在看板上问人（等 judge_ask 秒，0 = 不问）；geometry = 只用几何检测。 settings.identify：llm = 三件白色物品由模型在标了号的第三视角图上认（颜色规则兜底）；colour = 只用颜色规则。",
+ "settings": {
+  "retries": 1,
+  "rest_temp_c": 62,
+  "rest_seconds": 240,
+  "perception": "wrist",
+  "cup_rim_z": 0.096,
+  "moved_cup_m": 0.025,
+  "in_cup_radius_m": 0.09,
+  "verify": "llm",
+  "judge_effort": "low",
+  "judge_conf": 0.7,
+  "judge_ask": 20,
+  "identify": "llm",
+  "speed": 0.3,
+  "agent": {
+   "backend": "claude",
+   "reason": "rule"
+  },
+  "cups_first": false,
+  "auto_record": true,
+  "segment": "vlm"
+ },
+ "order": [
+  "toothpaste",
+  "brush_black",
+  "brush_cream",
+  "cleanser",
+  "handwash"
+ ],
+ "items": {
+  "toothpaste": {
+   "zh": "牙膏",
+   "skill": "into_cup",
+   "enabled": true,
+   "gap_mm": [
+    22,
+    40
+   ],
+   "note": "hang = 物品在指间垂下来的程度（1 = 竖直挂着）。11-24：按夹死算放过了头；夹点恢复离尾端 3 cm",
+   "grasp_z": 0.019,
+   "from_top": [
+    0.03,
+    0.045,
+    0.06
+   ],
+   "force": 0.5,
+   "payload": 0.15,
+   "touch": false,
+   "hang": 1.0,
+   "hang_force": 0.32,
+   "aim_out": -0.005
+  },
+  "brush_black": {
+   "zh": "黑牙刷",
+   "skill": "into_cup",
+   "enabled": true,
+   "gap_mm": [
+    8,
+    26
+   ],
+   "note": "方案 1（11-24）：夹柄的尾端（离端头 2 cm），转竖后夹力放到 0.22 让它垂下来，再按垂挂放入。未验证：可能夹不稳掉下来",
+   "grasp_z": 0.014,
+   "from_top": [
+    0.02,
+    0.03,
+    0.05,
+    0.07,
+    0.085
+   ],
+   "force": 0.5,
+   "payload": 0.02,
+   "touch": true,
+   "hang": 1.0,
+   "hang_force": 0.22
+  },
+  "brush_cream": {
+   "zh": "米色牙刷",
+   "skill": "into_cup",
+   "enabled": true,
+   "gap_mm": [
+    8,
+    26
+   ],
+   "note": "刷头朝外躺时，离端头 2~3 cm 夹到的是刷毛，一提就滑掉（11-24）。夹点退到 7.5 cm（过了细颈的刷柄上），仍在重心上方，放松夹力后能垂",
+   "grasp_z": 0.014,
+   "from_top": [
+    0.075,
+    0.065,
+    0.085
+   ],
+   "force": 0.5,
+   "payload": 0.02,
+   "touch": true,
+   "hang": 1.0,
+   "hang_force": 0.22
+  },
+  "handwash": {
+   "zh": "洗手液",
+   "skill": "stand_up+move_standing",
+   "enabled": true,
+   "gap_mm": [
+    20,
+    50
+   ],
+   "note": "hang 1：侧面录像（11-24）看到洗手液夹在泵头下面时在指间垂成竖直；按「斜 28°」算落点偏外 6 cm，放到了纸盒边上倒了｜落点样本（目标 → 腕部量到）：09:42 (-0.282,-0.158)→(-0.317,-0.178) 偏 4.0 cm；10:02 (-0.283,-0.157)→(-0.301,-0.176) 偏 2.6 cm。两次都偏向 −x −y（朝纸盒、离绿杯远）约 2~3.5 cm，像是系统偏差，再有一两次样本就加补偿",
+   "grasp_z": 0.022,
+   "from_top": [
+    0.045,
+    0.055,
+    0.065
+   ],
+   "force": 0.6,
+   "payload": 0.3,
+   "touch": false,
+   "plows": [
+    8,
+    10,
+    12,
+    14,
+    16,
+    18,
+    22,
+    26
+   ],
+   "right": false,
+   "stand_len": 0.175,
+   "move": {
+    "z_top": 0.156,
+    "width": 0.05,
+    "below_top": 0.05,
+    "retreat": "back"
+   },
+   "hang": 1.0,
+   "lead": 0.01,
+   "lower": 0.012
+  },
+  "cleanser": {
+   "zh": "洗面奶",
+   "skill": "stand_up+move_standing",
+   "enabled": true,
+   "gap_mm": [
+    15,
+    50
+   ],
+   "note": "11-25 14:10 验证：夹力放到 0.2 + 轻晃，洗面奶在指间也不转（腕部图前后一样）→ 只能按夹死算。物品倾角 = 放下时夹爪俯角 + (90 − 抓取俯角)，尽量用抓取俯角 80、夹最靠端头处；触台后夹力 0.12 沿弧转正。",
+   "grasp_z": 0.019,
+   "from_top": [
+    0.015,
+    0.022,
+    0.03
+   ],
+   "force": 0.5,
+   "payload": 0.12,
+   "touch": false,
+   "plows": [
+    10,
+    12,
+    14,
+    16,
+    18,
+    20,
+    22,
+    26
+   ],
+   "right": true,
+   "stand_len": 0.12,
+   "move": {
+    "z_top": 0.113,
+    "width": 0.03,
+    "below_top": 0.03,
+    "retreat": "axis"
+   },
+   "hang": 0.0,
+   "right_force": 0.18,
+   "upright": true,
+   "lead": 0.018,
+   "side": 0.013
+  }
+ },
+ "skills": {
+  "into_cup": "夹朝外的一端 → 提起 → 空中转竖 → 移到杯口上方 → 竖直往下送到近杯底 → 松手 → 水平退开",
+  "stand_up": "顶抓靠朝外端 → 提起 → 转到尽量竖直（plows 从小到大试）→ 慢放触台 → 慢松手 → 退开",
+  "move_standing": "斜抓上部 → 提起 → 平移到原位 → 触台 → 松开 → 后撤",
+  "place_upright": "竖直放置：斜夹着下探到触台 → 放松夹力，夹点沿弧绕落脚点往回走，把物品在指间转正（修残差，多转 3°）→ 慢松手 → 退开",
+  "pull_closer": "够不到好的抓取角度时：夹住够得着的一段，提起平移到近处放下，重新看",
+  "turn_lying": "该朝上的那头朝着机械臂时：夹中段提起，绕竖直轴转（一次约 90°），放下重新看",
+  "move_cup": "空杯子挪回原位：捏靠里的杯壁（一指在杯里）→ 提 3 cm → 平移 → 放下",
+  "stand_at": "躺着的直接竖到原位：抓 → 提 → 空中转竖 → 越过杯子平移到原位上方 → place_upright"
+ },
+ "edited": {
+  "t": "2026-11-26 21:00:08",
+  "by": "11-26 四轮回放（松手时夹点 vs 落脚点）：洗手液正常下放时下端在夹点前 1.0 cm；洗面奶前 1.9 cm、偏左 1.3 cm"
+ }
+}

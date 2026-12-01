@@ -1,0 +1,622 @@
+{
+ "frame": "base_link (x 朝后、物品在 -x；y：相机画面的右边是 +y；z 朝上)",
+ "table_z": -0.022,
+ "scan": "state/scan/mem_1120_1557（2026-11-20 16:26:47，17 视角，夹爪合拢）",
+ "camera": {
+  "fx": 316.1609396295219,
+  "fy": 316.1609396295219,
+  "cx": 320.0,
+  "cy": 240.0,
+  "k1": -0.0186473118034398,
+  "k2": 0.0,
+  "rot": [
+   0.003607588851211888,
+   0.030751482074179857,
+   -0.0034700410430093605
+  ],
+  "pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "size": [
+   640,
+   480
+  ]
+ },
+ "items": {
+  "handwash": {
+   "xyz": [
+    -0.2868,
+    -0.1502,
+    0.0872
+   ],
+   "residual_m": 0.0039,
+   "views": [
+    "high_c",
+    "low_c",
+    "low_l",
+    "mid_c",
+    "turn_j6n"
+   ],
+   "clean_views": 5,
+   "z_bottom": -0.02,
+   "z_top": 0.156,
+   "width": 0.051,
+   "score": 0.94,
+   "hull": {
+    "centre": [
+     -0.2946,
+     -0.1619,
+     0.0529
+    ],
+    "foot_xy": [
+     -0.3122,
+     -0.1839
+    ],
+    "z_bottom": -0.02,
+    "z_top": 0.16,
+    "axis": [
+     0.264,
+     0.345,
+     0.901
+    ],
+    "tilt_deg": 25.8,
+    "length": 0.202,
+    "thick": 0.079,
+    "extent_xy": [
+     0.08,
+     0.096
+    ],
+    "voxels": 9017,
+    "top_xy": [
+     -0.2763,
+     -0.1399
+    ]
+   },
+   "column": {
+    "z_bottom": -0.02,
+    "z_top": 0.156
+   },
+   "inside": null,
+   "lying": false,
+   "base_xy": [
+    -0.3036,
+    -0.1726
+   ],
+   "base_r": 0.0255,
+   "base_rms": null,
+   "base_views": 5,
+   "base_n": null,
+   "base_span": null,
+   "base_r_fitted": false,
+   "centroid_to_base": 0.0
+  },
+  "cup_green": {
+   "xyz": [
+    -0.3031,
+    0.1881,
+    0.0509
+   ],
+   "residual_m": 0.004,
+   "views": [
+    "high_r",
+    "low_r",
+    "mid_r",
+    "turn_j1n",
+    "turn_j5p",
+    "turn_j6n",
+    "turn_j7n"
+   ],
+   "clean_views": 7,
+   "z_bottom": -0.02,
+   "z_top": 0.096,
+   "width": 0.06,
+   "score": 0.92,
+   "hull": {
+    "centre": [
+     -0.3113,
+     0.1969,
+     0.0402
+    ],
+    "foot_xy": [
+     -0.3289,
+     0.2214
+    ],
+    "z_bottom": -0.02,
+    "z_top": 0.124,
+    "axis": [
+     0.375,
+     -0.532,
+     0.759
+    ],
+    "tilt_deg": 40.6,
+    "length": 0.194,
+    "thick": 0.078,
+    "extent_xy": [
+     0.084,
+     0.116
+    ],
+    "voxels": 7410,
+    "top_xy": [
+     -0.2833,
+     0.1605
+    ]
+   },
+   "column": {
+    "z_bottom": -0.02,
+    "z_top": 0.116
+   },
+   "inside": null,
+   "lying": false,
+   "base_xy": [
+    -0.3,
+    0.155
+   ],
+   "base_r": 0.029,
+   "base_rms": 0.0019,
+   "base_n": 345,
+   "base_views": 12,
+   "base_span": 164,
+   "base_r_fitted": false,
+   "centroid_to_base": 0.011,
+   "holds": [
+    "brush_cream"
+   ]
+  },
+  "cup_pink": {
+   "xyz": [
+    -0.2979,
+    0.0664,
+    0.0393
+   ],
+   "residual_m": 0.0052,
+   "views": [
+    "high_l",
+    "low_l",
+    "mid_l",
+    "turn_j5n",
+    "turn_j6n",
+    "turn_j7p"
+   ],
+   "clean_views": 7,
+   "z_bottom": -0.02,
+   "z_top": 0.092,
+   "width": 0.087,
+   "score": 0.8,
+   "hull": {
+    "centre": [
+     -0.2949,
+     0.0572,
+     0.0292
+    ],
+    "foot_xy": [
+     -0.3051,
+     0.0696
+    ],
+    "z_bottom": -0.02,
+    "z_top": 0.096,
+    "axis": [
+     0.327,
+     -0.268,
+     0.906
+    ],
+    "tilt_deg": 25.0,
+    "length": 0.135,
+    "thick": 0.091,
+    "extent_xy": [
+     0.088,
+     0.088
+    ],
+    "voxels": 5406,
+    "top_xy": [
+     -0.2756,
+     0.045
+    ]
+   },
+   "column": {
+    "z_bottom": -0.02,
+    "z_top": 0.092
+   },
+   "inside": null,
+   "lying": false,
+   "base_xy": [
+    -0.2994,
+    0.0487
+   ],
+   "base_r": 0.036,
+   "base_rms": 0.0019,
+   "base_n": 472,
+   "base_views": 12,
+   "base_span": 142,
+   "base_r_fitted": false,
+   "centroid_to_base": 0.023,
+   "holds": [
+    "brush_black",
+    "toothpaste"
+   ]
+  },
+  "brush_black": {
+   "xyz": [
+    -0.3138,
+    0.0336,
+    0.1198
+   ],
+   "residual_m": 0.0041,
+   "views": [
+    "high_l",
+    "low_c",
+    "low_l",
+    "low_r",
+    "mid_c",
+    "mid_l",
+    "turn_j5n",
+    "turn_j5p",
+    "turn_j6n",
+    "turn_j7p"
+   ],
+   "clean_views": 10,
+   "z_bottom": 0.06,
+   "z_top": 0.156,
+   "width": 0.061,
+   "score": 0.56,
+   "hull": {
+    "centre": [
+     -0.3234,
+     0.0386,
+     0.1051
+    ],
+    "foot_xy": [
+     -0.3258,
+     0.0649
+    ],
+    "z_bottom": 0.048,
+    "z_top": 0.156,
+    "axis": [
+     -0.082,
+     -0.53,
+     0.844
+    ],
+    "tilt_deg": 32.4,
+    "length": 0.118,
+    "thick": 0.056,
+    "extent_xy": [
+     0.061,
+     0.056
+    ],
+    "voxels": 786,
+    "top_xy": [
+     -0.3161,
+     0.0172
+    ]
+   },
+   "column": {
+    "z_bottom": 0.06,
+    "z_top": 0.156
+   },
+   "inside": "cup_pink",
+   "offset_in_host": [
+    -0.016,
+    -0.033
+   ],
+   "lying": false,
+   "base_xy": [
+    -0.2994,
+    0.0487
+   ]
+  },
+  "brush_cream": {
+   "xyz": [
+    -0.3184,
+    0.14789999999999998,
+    0.111
+   ],
+   "residual_m": 0.0156,
+   "views": [
+    "high_c",
+    "low_c",
+    "low_l",
+    "mid_c",
+    "turn_j1n",
+    "turn_j6n",
+    "turn_j6p",
+    "turn_j7n"
+   ],
+   "clean_views": 9,
+   "z_bottom": 0.036,
+   "z_top": 0.16,
+   "width": 0.043,
+   "score": 0.92,
+   "hull": {
+    "centre": [
+     -0.309,
+     -0.0734,
+     0.0757
+    ],
+    "foot_xy": [
+     -0.3133,
+     -0.052
+    ],
+    "z_bottom": 0.0,
+    "z_top": 0.16,
+    "axis": [
+     -0.055,
+     -0.409,
+     0.911
+    ],
+    "tilt_deg": 24.4,
+    "length": 0.163,
+    "thick": 0.046,
+    "extent_xy": [
+     0.04,
+     0.072
+    ],
+    "voxels": 1129,
+    "top_xy": [
+     -0.3082,
+     -0.1011
+    ]
+   },
+   "column": {
+    "z_bottom": 0.036,
+    "z_top": 0.16
+   },
+   "inside": "cup_green",
+   "offset_in_host": [
+    -0.015,
+    -0.04
+   ],
+   "lying": false,
+   "base_xy": [
+    -0.3,
+    0.155
+   ]
+  },
+  "toothpaste": {
+   "xyz": [
+    -0.273,
+    0.0783,
+    0.1508
+   ],
+   "residual_m": 0.0017,
+   "views": [
+    "low_c",
+    "low_r",
+    "mid_c",
+    "turn_j1p",
+    "turn_j6n"
+   ],
+   "clean_views": 5,
+   "z_bottom": 0.052,
+   "z_top": 0.188,
+   "width": 0.042,
+   "score": 0.87,
+   "hull": {
+    "centre": [
+     -0.2881,
+     0.0863,
+     0.1059
+    ],
+    "foot_xy": [
+     -0.3165,
+     0.1073
+    ],
+    "z_bottom": 0.016,
+    "z_top": 0.188,
+    "axis": [
+     0.279,
+     -0.211,
+     0.937
+    ],
+    "tilt_deg": 20.5,
+    "length": 0.186,
+    "thick": 0.052,
+    "extent_xy": [
+     0.064,
+     0.064
+    ],
+    "voxels": 3870,
+    "top_xy": [
+     -0.2681,
+     0.0727
+    ]
+   },
+   "column": {
+    "z_bottom": 0.052,
+    "z_top": 0.188
+   },
+   "inside": "cup_pink",
+   "offset_in_host": [
+    0.025,
+    0.012
+   ],
+   "lying": false,
+   "base_xy": [
+    -0.2994,
+    0.0487
+   ]
+  },
+  "cleanser": {
+   "xyz": [
+    -0.2905,
+    -0.0446,
+    0.0537
+   ],
+   "residual_m": 0.0028,
+   "views": [
+    "high_c",
+    "low_c",
+    "low_r",
+    "mid_c",
+    "turn_j6n",
+    "turn_j6p"
+   ],
+   "clean_views": 6,
+   "z_bottom": -0.02,
+   "z_top": 0.116,
+   "width": 0.042,
+   "score": 0.59,
+   "hull": {
+    "centre": [
+     -0.2974,
+     -0.0425,
+     0.0347
+    ],
+    "foot_xy": [
+     -0.2999,
+     -0.046
+    ],
+    "z_bottom": -0.02,
+    "z_top": 0.1,
+    "axis": [
+     0.271,
+     0.103,
+     0.957
+    ],
+    "tilt_deg": 16.9,
+    "length": 0.129,
+    "thick": 0.076,
+    "extent_xy": [
+     0.088,
+     0.06
+    ],
+    "voxels": 4568,
+    "top_xy": [
+     -0.2823,
+     -0.0349
+    ]
+   },
+   "column": {
+    "z_bottom": -0.02,
+    "z_top": 0.096
+   },
+   "inside": null,
+   "lying": false,
+   "base_xy": [
+    -0.3103,
+    -0.066
+   ],
+   "base_r": 0.021,
+   "base_rms": null,
+   "base_views": 6,
+   "base_n": null,
+   "base_span": null,
+   "base_r_fitted": false,
+   "centroid_to_base": 0.0
+  }
+ },
+ "missing": [],
+ "notes": {
+  "layout": "2026-11-25 12:30 重新摆好后腕部相机重新量的原位（粉杯往绿杯挪了约 4.5 cm；洗面奶取和杯子并排、离纸盒留空的位置，不取它靠在纸盒上的实测值）"
+ },
+ "relations": {
+  "order_left_to_right": [
+   "handwash",
+   "cup_green",
+   "cup_pink",
+   "cleanser"
+  ],
+  "gaps": [
+   {
+    "a": "handwash",
+    "b": "cup_green",
+    "centre": 0.105,
+    "edge": 0.051
+   },
+   {
+    "a": "cup_green",
+    "b": "cup_pink",
+    "centre": 0.134,
+    "edge": 0.069
+   },
+   {
+    "a": "cup_pink",
+    "b": "cleanser",
+    "centre": 0.1,
+    "edge": 0.043
+   }
+  ],
+  "inside": {
+   "brush_black": {
+    "cup": "cup_pink",
+    "top_offset": [
+     -0.012,
+     -0.071
+    ],
+    "leans": "朝左",
+    "top_z": 0.156
+   },
+   "brush_cream": {
+    "cup": "cup_green",
+    "top_offset": [
+     -0.007,
+     -0.055
+    ],
+    "leans": "朝左",
+    "top_z": 0.16
+   },
+   "toothpaste": {
+    "cup": "cup_pink",
+    "top_offset": [
+     0.036,
+     -0.016
+    ],
+    "leans": "朝机械臂",
+    "top_z": 0.188
+   }
+  },
+  "box_front_x": -0.362,
+  "to_box": {
+   "handwash": 0.049,
+   "cup_green": 0.032,
+   "cup_pink": 0.022,
+   "cleanser": 0.038
+  },
+  "row": {
+   "x_at_y0": -0.298,
+   "slope": -0.045,
+   "off_line": {
+    "handwash": 0.004,
+    "cup_green": -0.005,
+    "cup_pink": -0.002,
+    "cleanser": 0.003
+   }
+  }
+ },
+ "scene_check": {
+  "cup_green": {
+   "xy": [
+    -0.3014,
+    -0.0589
+   ],
+   "r": 0.029,
+   "delta": [
+    -0.0004,
+    -0.013
+   ],
+   "dist": 0.013
+  },
+  "cup_pink": {
+   "xy": [
+    -0.3077,
+    0.0802
+   ],
+   "r": 0.036,
+   "delta": [
+    -0.004,
+    -0.008
+   ],
+   "dist": 0.0089
+  }
+ },
+ "describe": [
+  "从左到右：洗手液 → 洗面奶 → 粉杯 → 绿杯（2026-11-25 交换了绿杯和洗面奶的位置）",
+  "洗手液 和 绿杯：中心相距 10.5 cm，边到边 5.1 cm",
+  "绿杯 和 粉杯：中心相距 13.4 cm，边到边 6.9 cm",
+  "粉杯 和 洗面奶：中心相距 10.0 cm，边到边 4.3 cm",
+  "绿杯里：米色牙刷（朝左）",
+  "粉杯里：黑牙刷（朝左）、牙膏（朝机械臂）",
+  "离纸盒正面：洗手液 4.9 cm，绿杯 3.2 cm，粉杯 2.2 cm，洗面奶 3.8 cm",
+  "四件排成一排（x ≈ -0.298），最不齐的偏 0.5 cm"
+ ]
+}

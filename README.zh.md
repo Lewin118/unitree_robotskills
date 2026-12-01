@@ -63,6 +63,12 @@
       <p><b>三明治</b><br>R1-D</p>
     </td>
   </tr>
+  <tr>
+    <td align="center" colspan="2" width="33%">
+      <a href="assets/demo_bathroom_tidy.mp4"><img src="assets/preview_bathroom_tidy.gif" alt="R1-7a 洗漱台整理" width="100%"></a>
+      <p><b>洗漱台整理</b><br>R1-7a</p>
+    </td>
+  </tr>
 </table>
 
 点击预览图查看完整视频。演示视频有加速，并剪去了部分模型思考和网络请求的等待时间。
@@ -97,6 +103,7 @@ Agent 自主完成闭环：观察 → 推理 → 执行 → 验证。新增任�
 | [r1d_sandwich](unitree_gpt6/r1d_sandwich/README.zh.md) | R1-D | 读取头部和两路腕部图像，估计物体位置，直接下发末端路点，用左右 Dex1 夹爪和固定升降制作一份三明治；包含 planner 预演、shadow 模式和运行指标采集 | [SKILL.zh.md](unitree_gpt6/r1d_sandwich/SKILL.zh.md)、本机 EEF 服务与直出末端命令行 |
 | [g1d_r1d_navigation](unitree_gpt6/g1d_r1d_navigation/README.zh.md) | R1-D / G1-D | 依据自然语言指令，通过 MCP 工具自主导航：观察画面、移动、移动中持续推理，并可记录与返回地点 | MCP 工具服务；另有确定性预览 CLI |
 | [r17a_marker_sort](unitree_gpt6/r17a_marker_sort/README.zh.md) | R1-7a | 定位笔盒，逐支抓起，按照颜色顺序放入对应的槽位 | [SKILL.md](unitree_gpt6/r17a_marker_sort/SKILL.zh.md) |
+| [r17a_bathroom_tidy](skills/r17a_bathroom_tidy/README.zh.md) | R1-7a | 只靠腕部相机整理洗漱台：多模态模型在画面上指出每件物品并判断每一步成没成，代码规划带碰撞检查的路径；把牙膏和牙刷放进杯子、把洗面奶和洗手液立回原位，带重试、实时看板、录制和回放 | [SKILL.zh.md](skills/r17a_bathroom_tidy/SKILL.zh.md)、运行命令行、看板、MCP 工具服务 |
 
 
 ### 3. 🗺️ 目录结构
@@ -117,7 +124,8 @@ unitree_robotskills/
     ├── r1d_chess/               # R1-D 中国象棋：服务、机器人运行时、setup 与标定工具
     ├── r1d_sandwich/            # R1-D 三明治：直出末端服务、planner 检查与运行工具
     ├── g1d_r1d_navigation/      # 导航：MCP 运行时与预览骨架
-    └── r17a_marker_sort/        # 马克笔整理：分步脚本、IK 与相机标定
+    ├── r17a_marker_sort/        # 马克笔整理：分步脚本、IK 与相机标定
+    └── r17a_bathroom_tidy/        # R1-7a 洗漱台整理：技能、工作流图、看板与控制端补丁
 ```
 
 
