@@ -11,11 +11,11 @@ For the Unitree R1-D (R1-A7-D) with two 7-axis arms and grippers. It covers **pl
 Needs Linux, Python 3.10+ and a wired network to the robot. From the **repository root**:
 
 ```bash
-python3.10 -m venv unitree_gpt6/r1d_draw/.venv
-source unitree_gpt6/r1d_draw/.venv/bin/activate
+python3.10 -m venv skills/r1d_draw/.venv
+source skills/r1d_draw/.venv/bin/activate
 python -m pip install --upgrade pip
-python -m pip install -r unitree_gpt6/r1d_draw/requirements.txt
-export PATH="$PWD/unitree_gpt6/r1d_draw/scripts:$PATH"
+python -m pip install -r skills/r1d_draw/requirements.txt
+export PATH="$PWD/skills/r1d_draw/scripts:$PATH"
 export PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}"
 r1d-draw --help
 ```
@@ -62,9 +62,9 @@ The repository contains no robot model. Download the official [R1-D URDF](https:
 Copy the example configuration and fill in the robot's address, interface, MAC and the cameras:
 
 ```bash
-cp unitree_gpt6/r1d_draw/config/device.example.json ./device.json
-python unitree_gpt6/r1d_draw/examples/read_state.py --config ./device.json --output ./state.json
-python unitree_gpt6/r1d_draw/examples/capture_images.py --config ./device.json --output ./images-1
+cp skills/r1d_draw/config/device.example.json ./device.json
+python skills/r1d_draw/examples/read_state.py --config ./device.json --output ./state.json
+python skills/r1d_draw/examples/capture_images.py --config ./device.json --output ./images-1
 ```
 
 Both examples only read; they do not take over the arms. Data in `state.json`:
@@ -82,7 +82,7 @@ Each camera is defined in `cameras`: `kind` is `rtsp` (e.g. the head camera) or 
 ## Controlling the robot from Python
 
 ```python
-from unitree_gpt6.r1d_draw.src.robot import connect
+from skills.r1d_draw.src.robot import connect
 
 robot = connect("./device.json")
 print(robot.state()["arms"]["right"])  # read-only
@@ -220,7 +220,7 @@ A `PAINT` batch holds all strokes of one load; each stroke gives its contact ran
 
 ```bash
 r1d-draw demo-workflow --output ./offline-demo
-python -m unittest discover -s unitree_gpt6/r1d_draw/tests -t .
+python -m unittest discover -s skills/r1d_draw/tests -t .
 ```
 
 `demo-workflow` records, compiles, exports and runs a synthetic task with the simulated robot and connects to nothing. The kinematics tests need a real model: `export R1D_DRAW_TEST_URDF=/path/to/r1d.urdf`; without it they are skipped.

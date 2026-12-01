@@ -107,7 +107,7 @@ robot.
 Run the offline tests from the repository root. They need only the Python standard library:
 
 ```bash
-python -m unittest discover -s unitree_gpt6/r1d_sandwich/tests -p 'test_*.py'
+python -m unittest discover -s skills/r1d_sandwich/tests -p 'test_*.py'
 ```
 
 Start a simulated robot at the task's lift height, then preview and check waypoints against it. These

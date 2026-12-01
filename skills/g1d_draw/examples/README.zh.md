@@ -2,7 +2,7 @@
 
 [English](README.md) | 中文
 
-先在仓库根目录安装，再进入 `unitree_gpt6/g1d_draw` 运行示例。以下三个示例只读状态或图像，不接管机械臂，也不需要 URDF。
+先在仓库根目录安装，再进入 `skills/g1d_draw` 运行示例。以下三个示例只读状态或图像，不接管机械臂，也不需要 URDF。
 
 | 文件 | 用途 |
 | --- | --- |
@@ -15,9 +15,9 @@
 
 ```bash
 # From the repository root / 在仓库根目录执行
-python -m pip install -r unitree_gpt6/g1d_draw/requirements.txt
+python -m pip install -r skills/g1d_draw/requirements.txt
 export PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}"
-cd unitree_gpt6/g1d_draw
+cd skills/g1d_draw
 ```
 
 建议在新的 Python 3.10 虚拟环境中安装。[requirements.txt](../requirements.txt) 固定所有依赖版本和 SDK 提交，图像处理使用 `opencv-python` 与 PyZMQ。CycloneDDS 安装失败时，按 [SDK 安装说明](https://github.com/unitreerobotics/unitree_sdk2_python#installation) 构建并设置 `CYCLONEDDS_HOME`。

@@ -2,7 +2,7 @@
 
 English | [中文](README.zh.md)
 
-Run the examples from `unitree_gpt6/g1d_draw` after installing its dependencies. The first three examples read feedback or images without taking arm control or requiring a URDF.
+Run the examples from `skills/g1d_draw` after installing its dependencies. The first three examples read feedback or images without taking arm control or requiring a URDF.
 
 | File | Purpose |
 | --- | --- |
@@ -15,9 +15,9 @@ Run the examples from `unitree_gpt6/g1d_draw` after installing its dependencies.
 
 ```bash
 # From the repository root / 在仓库根目录执行
-python -m pip install -r unitree_gpt6/g1d_draw/requirements.txt
+python -m pip install -r skills/g1d_draw/requirements.txt
 export PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}"
-cd unitree_gpt6/g1d_draw
+cd skills/g1d_draw
 ```
 
 Use a fresh Python 3.10 virtual environment. [requirements.txt](../requirements.txt) pins dependency versions and the SDK revision; image processing uses `opencv-python` and PyZMQ. If CycloneDDS installation fails, follow the [SDK installation instructions](https://github.com/unitreerobotics/unitree_sdk2_python#installation) and set `CYCLONEDDS_HOME`.

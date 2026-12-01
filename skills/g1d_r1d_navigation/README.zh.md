@@ -71,7 +71,7 @@
 ### 2.1 准备 Python 环境
 
 ```bash
-cd unitree_gpt6/g1d_r1d_navigation                          # 本文档中的命令均在技能目录下执行
+cd skills/g1d_r1d_navigation                          # 本文档中的命令均在技能目录下执行
 python3 -m venv .venv && source .venv/bin/activate      # 或 conda create -n navi python=3.10
 python -m pip install -r requirements.txt
 ```
@@ -217,7 +217,7 @@ scripts/start.sh real g1d      # G1D（使用 G1D 版系统提示词）
 ## 4. 代码结构
 
 ```text
-unitree_gpt6/g1d_r1d_navigation/
+skills/g1d_r1d_navigation/
 ├── README.md / README.zh.md / .env.example / .gitignore
 ├── common/                           本地预览的配置、接口、运行流程及测试
 ├── config/default.yaml               仓库统一 CLI 的无动作预览配置（与真机运行时无关）
@@ -582,7 +582,7 @@ python src/navi_agent/tools/stub_mcp_server.py      # 离线 stub
   "mcpServers": {
     "robot": {
       "command": "/path/to/.venv/bin/python",
-      "args": ["/path/to/unitree_roboskills/unitree_gpt6/g1d_r1d_navigation/src/navi_agent/tools/stub_mcp_server.py"]
+      "args": ["/path/to/unitree_roboskills/skills/g1d_r1d_navigation/src/navi_agent/tools/stub_mcp_server.py"]
     }
   }
 }
@@ -664,8 +664,8 @@ python src/navi_agent/tools/stub_mcp_server.py      # 离线 stub
 `src/main.py` 提供与仓库其他技能一致的 `preview` 入口。它根据输入名称精确匹配 `config/default.yaml` 中的 `waypoints`，只输出符号化计划，**不连接机器人、不调用模型**，与前述真机运行时（`src/navi_agent/`）相互独立。在仓库根目录下运行：
 
 ```bash
-python -m unitree_gpt6.g1d_r1d_navigation.src.main --instruction home
-bash unitree_gpt6/g1d_r1d_navigation/scripts/preview.sh
+python -m skills.g1d_r1d_navigation.src.main --instruction home
+bash skills/g1d_r1d_navigation/scripts/preview.sh
 ```
 
 ### 13.2 测试
@@ -675,12 +675,12 @@ bash unitree_gpt6/g1d_r1d_navigation/scripts/preview.sh
 ```bash
 # 仓库统一检查（在仓库根目录下执行）
 for skill in g1d_r1d_navigation/common g1d_gomoku g1d_r1d_navigation; do
-  python -m unittest discover -s "unitree_gpt6/$skill/tests" -p 'test_*.py'
+  python -m unittest discover -s "skills/$skill/tests" -p 'test_*.py'
 done
 python -m ruff check . && python -m ruff format --check .
 
 # 从仓库根进入技能目录，执行以下两组检查
-cd unitree_gpt6/g1d_r1d_navigation
+cd skills/g1d_r1d_navigation
 # 真机运行时的单元测试：不连接硬件、不需要 SDK
 pip install pytest
 (cd src/navi_agent && python -m pytest -q)

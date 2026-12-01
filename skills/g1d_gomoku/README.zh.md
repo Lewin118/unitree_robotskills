@@ -33,12 +33,12 @@ conda activate gomoku
 然后从仓库根目录安装：
 
 ```bash
-python -m pip install -r unitree_gpt6/g1d_gomoku/requirements.txt
+python -m pip install -r skills/g1d_gomoku/requirements.txt
 ```
 
 G1 和 Dex1 的 DDS 通信 SDK 已内置于 [unitree_sdk2py/](src/unitree_sdk2py/VENDORED.md)，直接从仓库源码使用；requirements.txt 安装所需数值库与通信库。Pinocchio 必须包含 `pinocchio.casadi`；仅通过 pip 安装 `pin` 和 `casadi` 不保证具备该绑定。SDK 保留上游 BSD 3-Clause 许可证。
 
-G1 模型已内置于 [unitree_gpt6/g1d_gomoku/models/g1/](models/g1/README.zh.md)，包含 `G1_29_ArmIK`、关节配置与索引、URDF 和全部 49 个引用网格。
+G1 模型已内置于 [skills/g1d_gomoku/models/g1/](models/g1/README.zh.md)，包含 `G1_29_ArmIK`、关节配置与索引、URDF 和全部 49 个引用网格。
 
 按 [硬件接入](docs/hardware_integration.zh.md) 启动 TeleImager 相机发布端，并接通机器人和相机网络。运行期间不修改工程或安装依赖。
 
@@ -49,7 +49,7 @@ G1 模型已内置于 [unitree_gpt6/g1d_gomoku/models/g1/](models/g1/README.zh.m
 ```bash
 export GOMOKU_SOURCE_ROOT="$(pwd -P)"
 export GOMOKU_WORKSPACE="${GOMOKU_WORKSPACE:-$GOMOKU_SOURCE_ROOT/gomoku-workspace}"
-python -m unitree_gpt6.g1d_gomoku.src.workspace --workspace "$GOMOKU_WORKSPACE"
+python -m skills.g1d_gomoku.src.workspace --workspace "$GOMOKU_WORKSPACE"
 export GOMOKU_WORKSPACE="$(cd "$GOMOKU_WORKSPACE" && pwd -P)"
 
 export GOMOKU_HARDWARE_CONFIG="$GOMOKU_WORKSPACE/config/hardware.local.yaml"
@@ -70,7 +70,7 @@ cd "$GOMOKU_WORKSPACE"
 先检查实际数值后端；不需要归位或场景标定文件，不连接设备：
 
 ```bash
-python -m unitree_gpt6.g1d_gomoku.src.hardware.main \
+python -m skills.g1d_gomoku.src.hardware.main \
   --config "$GOMOKU_HARDWARE_CONFIG" model-check
 ```
 
@@ -83,12 +83,12 @@ python -m unitree_gpt6.g1d_gomoku.src.hardware.main \
 先通过现有控制方式让机器人处于适合当前场景的休息姿态，由 Agent 核对后只读采集归位参考：
 
 ```bash
-python -m unitree_gpt6.g1d_gomoku.src.hardware.main \
+python -m skills.g1d_gomoku.src.hardware.main \
   --config "$GOMOKU_HARDWARE_CONFIG" \
   pose --output "$GOMOKU_WORKSPACE/calibration/reset_right_state.json" \
   state --grippers
 
-python -m unitree_gpt6.g1d_gomoku.src.experience init \
+python -m skills.g1d_gomoku.src.experience init \
   --workspace "$GOMOKU_WORKSPACE"
 ```
 
@@ -105,17 +105,17 @@ YAML 中的 `runtime.directory: ../runtime` 和 `runtime.reset_state: ../calibra
 先做完全离线的预检，确认配置有效、依赖全部可用：
 
 ```bash
-python -m unitree_gpt6.g1d_gomoku.src.hardware.main \
+python -m skills.g1d_gomoku.src.hardware.main \
   --config "$GOMOKU_HARDWARE_CONFIG" preflight
 ```
 
 预检不连接设备，也不验证现场标定。随后只读检查实际状态与相机：
 
 ```bash
-python -m unitree_gpt6.g1d_gomoku.src.hardware.main \
+python -m skills.g1d_gomoku.src.hardware.main \
   --config "$GOMOKU_HARDWARE_CONFIG" state --grippers
 
-python -m unitree_gpt6.g1d_gomoku.src.hardware.main \
+python -m skills.g1d_gomoku.src.hardware.main \
   --config "$GOMOKU_HARDWARE_CONFIG" \
   camera --snapshot "$GOMOKU_WORKSPACE/calibration/camera_check"
 ```
@@ -128,12 +128,12 @@ python -m unitree_gpt6.g1d_gomoku.src.hardware.main \
 
 从工作空间启动宿主 Agent，确保它能读取本地图像、执行命令、写文件和管理长期后台进程，并继承前面的环境变量。给它下面的指令：
 
-> 读取 `GOMOKU_SOURCE_ROOT` 下的 `unitree_gpt6/g1d_gomoku/SKILL.zh.md`，按自主五子棋流程执行。使用 `GOMOKU_WORKSPACE` 保存全部临时代码、图像、计划和日志，运行期间只写工作空间，源码、工程配置和文档保持只读。使用 `GOMOKU_HARDWARE_CONFIG` 和 `GOMOKU_OWNER_ROOT`，检查已有控制器，只启动一个持续发布器。先检查通信、四路图像、现场归位参考与标定，然后自主下一手黑棋。抓取、精调和返程准备由你完成，松爪前等待我的确认。
+> 读取 `GOMOKU_SOURCE_ROOT` 下的 `skills/g1d_gomoku/SKILL.zh.md`，按自主五子棋流程执行。使用 `GOMOKU_WORKSPACE` 保存全部临时代码、图像、计划和日志，运行期间只写工作空间，源码、工程配置和文档保持只读。使用 `GOMOKU_HARDWARE_CONFIG` 和 `GOMOKU_OWNER_ROOT`，检查已有控制器，只启动一个持续发布器。先检查通信、四路图像、现场归位参考与标定，然后自主下一手黑棋。抓取、精调和返程准备由你完成，松爪前等待我的确认。
 
 Agent 应在独立长期进程中启动唯一控制器。下面是对应工具命令；若你已手动启动，要告诉 Agent 复用，不能再启动一份：
 
 ```bash
-python -m unitree_gpt6.g1d_gomoku.src.hardware.main \
+python -m skills.g1d_gomoku.src.hardware.main \
   --config "$GOMOKU_HARDWARE_CONFIG" \
   control --root "$GOMOKU_OWNER_ROOT" --execute owner
 ```
@@ -143,7 +143,7 @@ python -m unitree_gpt6.g1d_gomoku.src.hardware.main \
 另一个继承相同环境的终端可只读查看状态：
 
 ```bash
-python -m unitree_gpt6.g1d_gomoku.src.hardware.main \
+python -m skills.g1d_gomoku.src.hardware.main \
   --config "$GOMOKU_HARDWARE_CONFIG" \
   control --root "$GOMOKU_OWNER_ROOT" status
 ```
@@ -176,12 +176,12 @@ play → 看图识别 → decide → 取子、短抬升核验、高位转运、�
 
 ```bash
 export GOMOKU_ROUND="$GOMOKU_WORKSPACE/runtime/rounds/round_01"
-python -m unitree_gpt6.g1d_gomoku.src.main play \
+python -m skills.g1d_gomoku.src.main play \
   --config "$GOMOKU_HARDWARE_CONFIG" --owner-root "$GOMOKU_OWNER_ROOT" \
   --round "$GOMOKU_ROUND"
 
 # Agent 看完四路原图并写好本轮识别结果之后：
-python -m unitree_gpt6.g1d_gomoku.src.main decide --round "$GOMOKU_ROUND"
+python -m skills.g1d_gomoku.src.main decide --round "$GOMOKU_ROUND"
 ```
 
 底层动作及阶段文件格式见 [自主执行流程](docs/autonomous_play.zh.md)。返程必须在请求松爪确认前准备完毕；目标、配置、持有姿态或计划改变后，不能复用旧确认。释放后客户端等待完整回撤结束才返回。
@@ -221,7 +221,7 @@ Agent 复用同一个持续控制器，为每手创建新的轮次目录，重�
 `config/default.yaml` 只保存自主模式与棋规；经验数据位于工作空间的 `experience/`，源码中的空模板不在运行时修改。
 
 ```bash
-python -m unittest discover -s unitree_gpt6/g1d_gomoku/tests -v
+python -m unittest discover -s skills/g1d_gomoku/tests -v
 python -m ruff check .
 python -m ruff format --check .
 ```

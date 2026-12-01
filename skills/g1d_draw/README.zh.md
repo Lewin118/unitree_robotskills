@@ -11,11 +11,11 @@
 需要 Linux（glibc ≥ 2.28）、Python 3.10–3.13 和 Git。在**仓库根目录**执行：
 
 ```bash
-python3.10 -m venv unitree_gpt6/g1d_draw/.venv
-source unitree_gpt6/g1d_draw/.venv/bin/activate
+python3.10 -m venv skills/g1d_draw/.venv
+source skills/g1d_draw/.venv/bin/activate
 python -m pip install --upgrade pip
-python -m pip install -r unitree_gpt6/g1d_draw/requirements.txt
-export PATH="$PWD/unitree_gpt6/g1d_draw/scripts:$PATH"
+python -m pip install -r skills/g1d_draw/requirements.txt
+export PATH="$PWD/skills/g1d_draw/scripts:$PATH"
 export PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}"
 python -m pip check
 robot-paint-execute --help
@@ -26,7 +26,7 @@ robot-paint-execute --help
 也可使用模块入口：
 
 ```bash
-python -m unitree_gpt6.g1d_draw.src.main --help
+python -m skills.g1d_draw.src.main --help
 ```
 
 | 依赖 | 用途 | 开源许可 |
@@ -64,7 +64,7 @@ G1-D 腰部使用 12=yaw、13=pitch，14 不启用。`waist_q3` 为 `[yaw, 0, pi
 ## 先检查连接和图像
 
 ```bash
-DRAW_DIR=unitree_gpt6/g1d_draw
+DRAW_DIR=skills/g1d_draw
 IFACE=enp4s0
 CAMERA_HOST=192.168.123.164
 ip -br addr
@@ -221,8 +221,8 @@ robot-paint-execute release --config ./ready/my-painting-attempt-1/device.json
 默认值定义在 [src/postures.py](src/postures.py)：
 
 ```bash
-python -c 'from unitree_gpt6.g1d_draw.src.postures import default_work_q14; print(default_work_q14())'
-python -c 'from unitree_gpt6.g1d_draw.src.postures import default_rest_q14; print(default_rest_q14())'
+python -c 'from skills.g1d_draw.src.postures import default_work_q14; print(default_work_q14())'
+python -c 'from skills.g1d_draw.src.postures import default_rest_q14; print(default_rest_q14())'
 ```
 
 新任务预填 `entry_q14=[默认休息位, 默认工作位]`，`park_q14=[null, 默认休息位]`。首个入口点必须对应当前姿态；`null` 编译为最后抬离点。根据现场在路线中补充绕行点。修改工作姿态用 `entry_q14` 的终点，修改休息姿态用 `park_q14` 的终点，再编译。右臂绘画时，左臂保持入口终点中的左臂角度。
@@ -277,7 +277,7 @@ bash ./ready/my-painting-attempt-2/run.sh
 
 编译作业的 `PAINT` 笔画用 `start`、`end` 指定 `action` 中的接触索引区间，包含首尾两点。`LOAD` 用 `contact_index` 标明蘸料接触点。
 
-Python API 见 [examples/execute.py](examples/execute.py)，公开导入路径为 `unitree_gpt6.g1d_draw.src`。还提供 `calibrate`、`build-plan`、`compile`、`validate --model-check` 等独立命令。
+Python API 见 [examples/execute.py](examples/execute.py)，公开导入路径为 `skills.g1d_draw.src`。还提供 `calibrate`、`build-plan`、`compile`、`validate --model-check` 等独立命令。
 
 ## 离线体验
 

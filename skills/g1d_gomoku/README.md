@@ -33,12 +33,12 @@ conda activate gomoku
 Then install from the repository root:
 
 ```bash
-python -m pip install -r unitree_gpt6/g1d_gomoku/requirements.txt
+python -m pip install -r skills/g1d_gomoku/requirements.txt
 ```
 
 The DDS communication SDK for G1 and Dex1 is bundled in [unitree_sdk2py/](src/unitree_sdk2py/VENDORED.md) and is used directly from the checkout; requirements.txt installs the numerical and communication dependencies. Pinocchio must include `pinocchio.casadi`; installing `pin` and `casadi` via pip alone does not guarantee that binding. The SDK keeps its upstream BSD 3-Clause license.
 
-The G1 model is bundled in [unitree_gpt6/g1d_gomoku/models/g1/](models/g1/README.md), including `G1_29_ArmIK`, joint configuration and indices, the URDF and all 49 referenced meshes.
+The G1 model is bundled in [skills/g1d_gomoku/models/g1/](models/g1/README.md), including `G1_29_ArmIK`, joint configuration and indices, the URDF and all 49 referenced meshes.
 
 Follow [Hardware integration](docs/hardware_integration.md) to start the TeleImager camera publisher and connect the robot and camera networks. Do not modify the project or install dependencies during operation.
 
@@ -49,7 +49,7 @@ Still run from the repository root. By default `gomoku-workspace/` is created un
 ```bash
 export GOMOKU_SOURCE_ROOT="$(pwd -P)"
 export GOMOKU_WORKSPACE="${GOMOKU_WORKSPACE:-$GOMOKU_SOURCE_ROOT/gomoku-workspace}"
-python -m unitree_gpt6.g1d_gomoku.src.workspace --workspace "$GOMOKU_WORKSPACE"
+python -m skills.g1d_gomoku.src.workspace --workspace "$GOMOKU_WORKSPACE"
 export GOMOKU_WORKSPACE="$(cd "$GOMOKU_WORKSPACE" && pwd -P)"
 
 export GOMOKU_HARDWARE_CONFIG="$GOMOKU_WORKSPACE/config/hardware.local.yaml"
@@ -70,7 +70,7 @@ All later terminals and agent tool processes must inherit these variables and us
 First check the actual numerical backend; no rest-pose or scene calibration file is needed and no device is connected:
 
 ```bash
-python -m unitree_gpt6.g1d_gomoku.src.hardware.main \
+python -m skills.g1d_gomoku.src.hardware.main \
   --config "$GOMOKU_HARDWARE_CONFIG" model-check
 ```
 
@@ -83,12 +83,12 @@ The hardware configuration is the workspace's `config/hardware.local.yaml`; the 
 First use your existing control method to put the robot in a rest pose suitable for the current scene; after the agent has checked it, capture the rest-pose reference read-only:
 
 ```bash
-python -m unitree_gpt6.g1d_gomoku.src.hardware.main \
+python -m skills.g1d_gomoku.src.hardware.main \
   --config "$GOMOKU_HARDWARE_CONFIG" \
   pose --output "$GOMOKU_WORKSPACE/calibration/reset_right_state.json" \
   state --grippers
 
-python -m unitree_gpt6.g1d_gomoku.src.experience init \
+python -m skills.g1d_gomoku.src.experience init \
   --workspace "$GOMOKU_WORKSPACE"
 ```
 
@@ -105,17 +105,17 @@ On first use the experience library is empty; gpt6-astra plans motion from the c
 First run the fully offline preflight to confirm that the configuration is valid and all dependencies are available:
 
 ```bash
-python -m unitree_gpt6.g1d_gomoku.src.hardware.main \
+python -m skills.g1d_gomoku.src.hardware.main \
   --config "$GOMOKU_HARDWARE_CONFIG" preflight
 ```
 
 Preflight does not connect to devices and does not verify on-site calibration. Then check the actual state and cameras read-only:
 
 ```bash
-python -m unitree_gpt6.g1d_gomoku.src.hardware.main \
+python -m skills.g1d_gomoku.src.hardware.main \
   --config "$GOMOKU_HARDWARE_CONFIG" state --grippers
 
-python -m unitree_gpt6.g1d_gomoku.src.hardware.main \
+python -m skills.g1d_gomoku.src.hardware.main \
   --config "$GOMOKU_HARDWARE_CONFIG" \
   camera --snapshot "$GOMOKU_WORKSPACE/calibration/camera_check"
 ```
@@ -128,12 +128,12 @@ A new scene requires establishing or re-checking the relationship between the bo
 
 Start the host agent from the workspace, make sure it can read local images, run commands, write files and manage long-running background processes, and that it inherits the environment variables above. Give it the following instruction:
 
-> Read `unitree_gpt6/g1d_gomoku/SKILL.md` under `GOMOKU_SOURCE_ROOT` and follow the autonomous Gomoku workflow. Use `GOMOKU_WORKSPACE` to store all temporary code, images, plans and logs; during operation write only to the workspace, and keep source code, project configuration and documentation read-only. Use `GOMOKU_HARDWARE_CONFIG` and `GOMOKU_OWNER_ROOT`, check for an existing controller, and start only one continuous publisher. First check communication, the four camera images, the on-site rest-pose reference and calibration, then autonomously play the next black move. You handle picking, fine-tuning and return-path preparation; wait for my confirmation before releasing the gripper.
+> Read `skills/g1d_gomoku/SKILL.md` under `GOMOKU_SOURCE_ROOT` and follow the autonomous Gomoku workflow. Use `GOMOKU_WORKSPACE` to store all temporary code, images, plans and logs; during operation write only to the workspace, and keep source code, project configuration and documentation read-only. Use `GOMOKU_HARDWARE_CONFIG` and `GOMOKU_OWNER_ROOT`, check for an existing controller, and start only one continuous publisher. First check communication, the four camera images, the on-site rest-pose reference and calibration, then autonomously play the next black move. You handle picking, fine-tuning and return-path preparation; wait for my confirmation before releasing the gripper.
 
 The agent should start the single controller in a separate long-running process. The corresponding tool command is below; if you have already started it manually, tell the agent to reuse it and not to start another one:
 
 ```bash
-python -m unitree_gpt6.g1d_gomoku.src.hardware.main \
+python -m skills.g1d_gomoku.src.hardware.main \
   --config "$GOMOKU_HARDWARE_CONFIG" \
   control --root "$GOMOKU_OWNER_ROOT" --execute owner
 ```
@@ -143,7 +143,7 @@ python -m unitree_gpt6.g1d_gomoku.src.hardware.main \
 Another terminal that inherits the same environment can check status read-only:
 
 ```bash
-python -m unitree_gpt6.g1d_gomoku.src.hardware.main \
+python -m skills.g1d_gomoku.src.hardware.main \
   --config "$GOMOKU_HARDWARE_CONFIG" \
   control --root "$GOMOKU_OWNER_ROOT" status
 ```
@@ -176,12 +176,12 @@ The following is only for understanding the agent's stage calls and assumes this
 
 ```bash
 export GOMOKU_ROUND="$GOMOKU_WORKSPACE/runtime/rounds/round_01"
-python -m unitree_gpt6.g1d_gomoku.src.main play \
+python -m skills.g1d_gomoku.src.main play \
   --config "$GOMOKU_HARDWARE_CONFIG" --owner-root "$GOMOKU_OWNER_ROOT" \
   --round "$GOMOKU_ROUND"
 
 # After the agent has reviewed the four raw images and written this round's recognition result:
-python -m unitree_gpt6.g1d_gomoku.src.main decide --round "$GOMOKU_ROUND"
+python -m skills.g1d_gomoku.src.main decide --round "$GOMOKU_ROUND"
 ```
 
 See the [autonomous execution workflow](docs/autonomous_play.md) for low-level motions and stage file formats. The return path must be prepared before release confirmation is requested; after the target, configuration, holding pose or plan changes, an old confirmation cannot be reused. After release, the client returns only when the complete retreat has finished.
@@ -221,7 +221,7 @@ After placement, images are saved only once and not analyzed; no further images 
 `config/default.yaml` stores only the autonomous mode and game rules; experience data lives in the workspace's `experience/`, and the empty templates in the source tree are not modified at runtime.
 
 ```bash
-python -m unittest discover -s unitree_gpt6/g1d_gomoku/tests -v
+python -m unittest discover -s skills/g1d_gomoku/tests -v
 python -m ruff check .
 python -m ruff format --check .
 ```

@@ -11,11 +11,11 @@
 需要 Linux、Python 3.10+ 和到机器人的有线网络。在**仓库根目录**执行：
 
 ```bash
-python3.10 -m venv unitree_gpt6/r1d_draw/.venv
-source unitree_gpt6/r1d_draw/.venv/bin/activate
+python3.10 -m venv skills/r1d_draw/.venv
+source skills/r1d_draw/.venv/bin/activate
 python -m pip install --upgrade pip
-python -m pip install -r unitree_gpt6/r1d_draw/requirements.txt
-export PATH="$PWD/unitree_gpt6/r1d_draw/scripts:$PATH"
+python -m pip install -r skills/r1d_draw/requirements.txt
+export PATH="$PWD/skills/r1d_draw/scripts:$PATH"
 export PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}"
 r1d-draw --help
 ```
@@ -60,9 +60,9 @@ export R1D_SSH_PASSWORD=...
 复制配置样例并填写机器人地址、网卡、MAC 和相机：
 
 ```bash
-cp unitree_gpt6/r1d_draw/config/device.example.json ./device.json
-python unitree_gpt6/r1d_draw/examples/read_state.py --config ./device.json --output ./state.json
-python unitree_gpt6/r1d_draw/examples/capture_images.py --config ./device.json --output ./images-1
+cp skills/r1d_draw/config/device.example.json ./device.json
+python skills/r1d_draw/examples/read_state.py --config ./device.json --output ./state.json
+python skills/r1d_draw/examples/capture_images.py --config ./device.json --output ./images-1
 ```
 
 两个示例都只读，不接管机械臂。`state.json` 中的数据：
@@ -80,7 +80,7 @@ python unitree_gpt6/r1d_draw/examples/capture_images.py --config ./device.json -
 ## 在 Python 中控制机器人
 
 ```python
-from unitree_gpt6.r1d_draw.src.robot import connect
+from skills.r1d_draw.src.robot import connect
 
 robot = connect("./device.json")
 print(robot.state()["arms"]["right"])  # 只读
@@ -216,7 +216,7 @@ bash ./ready/my-painting-attempt-1/run.sh --resume --lift   # 先把笔竖直抬
 
 ```bash
 r1d-draw demo-workflow --output ./offline-demo
-python -m unittest discover -s unitree_gpt6/r1d_draw/tests -t .
+python -m unittest discover -s skills/r1d_draw/tests -t .
 ```
 
 `demo-workflow` 用合成数据和模拟机器人完成记录、编译、导出和执行，不连接机器人。运动学测试需要真实模型：`export R1D_DRAW_TEST_URDF=/path/to/r1d.urdf`，未设置时跳过。

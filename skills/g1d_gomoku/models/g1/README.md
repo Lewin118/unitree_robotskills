@@ -6,7 +6,7 @@ Gomoku's hardware adapter carries the G1 model layer it needs. This directory
 contains the 14-DoF arm reduction, DDS arm indices and gains, the
 `g1_body29_hand14.urdf`, and the 49 mesh files referenced by that URDF.
 
-The Python model layer is exposed through `unitree_gpt6.g1d_gomoku.models.g1` and is used
+The Python model layer is exposed through `skills.g1d_gomoku.models.g1` and is used
 directly by `g1d_gomoku`; it does not import or require an external
 `unitree_deploy` installation. Pinocchio and CasADi remain normal hardware
 dependencies because they perform FK, IK and gravity calculations.

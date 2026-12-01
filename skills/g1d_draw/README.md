@@ -11,11 +11,11 @@ For a fixed-base G1-D with two 7-axis arms and Dex1 grippers. The workflow is **
 Linux (glibc ≥ 2.28), Python 3.10–3.13, and Git are required. Run from the **repository root**:
 
 ```bash
-python3.10 -m venv unitree_gpt6/g1d_draw/.venv
-source unitree_gpt6/g1d_draw/.venv/bin/activate
+python3.10 -m venv skills/g1d_draw/.venv
+source skills/g1d_draw/.venv/bin/activate
 python -m pip install --upgrade pip
-python -m pip install -r unitree_gpt6/g1d_draw/requirements.txt
-export PATH="$PWD/unitree_gpt6/g1d_draw/scripts:$PATH"
+python -m pip install -r skills/g1d_draw/requirements.txt
+export PATH="$PWD/skills/g1d_draw/scripts:$PATH"
 export PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}"
 python -m pip check
 robot-paint-execute --help
@@ -26,7 +26,7 @@ Dependencies are managed in [requirements.txt](requirements.txt), with pinned nu
 The module entrypoint is also available:
 
 ```bash
-python -m unitree_gpt6.g1d_draw.src.main --help
+python -m skills.g1d_draw.src.main --help
 ```
 
 | Dependency | Purpose | Open-source license |
@@ -64,7 +64,7 @@ The G1-D waist uses slot 12 for yaw and slot 13 for pitch; slot 14 is not enable
 ## Check connectivity and cameras
 
 ```bash
-DRAW_DIR=unitree_gpt6/g1d_draw
+DRAW_DIR=skills/g1d_draw
 IFACE=enp4s0
 CAMERA_HOST=192.168.123.164
 ip -br addr
@@ -221,8 +221,8 @@ The foreground executor makes no online model calls, IK solves, or per-stroke ca
 Defaults live in [src/postures.py](src/postures.py):
 
 ```bash
-python -c 'from unitree_gpt6.g1d_draw.src.postures import default_work_q14; print(default_work_q14())'
-python -c 'from unitree_gpt6.g1d_draw.src.postures import default_rest_q14; print(default_rest_q14())'
+python -c 'from skills.g1d_draw.src.postures import default_work_q14; print(default_work_q14())'
+python -c 'from skills.g1d_draw.src.postures import default_rest_q14; print(default_rest_q14())'
 ```
 
 New tasks contain `entry_q14=[default rest, default work]` and `park_q14=[null, default rest]`. The first entry point represents the expected actual start. Compilation replaces `null` with the final lifted endpoint. Add intermediate clearance waypoints for the setup. Change the entry's last point for another work target or the parking route's last point for another rest target, then compile. During right-arm painting the left arm holds its entry-end angles.
@@ -277,7 +277,7 @@ Define the paper’s `u/v` directions explicitly. Calibration fits the paper’s
 
 In a compiled `PAINT` batch, stroke `start` and `end` specify an inclusive contact-index range in `action`. `LOAD` identifies its loading contact with `contact_index`.
 
-See [examples/execute.py](examples/execute.py) for Python integration. The public namespace is `unitree_gpt6.g1d_draw.src`. Individual `calibrate`, `build-plan`, `compile`, and `validate --model-check` commands are also available.
+See [examples/execute.py](examples/execute.py) for Python integration. The public namespace is `skills.g1d_draw.src`. Individual `calibrate`, `build-plan`, `compile`, and `validate --model-check` commands are also available.
 
 ## Offline walkthrough
 

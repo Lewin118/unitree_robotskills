@@ -71,7 +71,7 @@ No robot connection is required. The stub replaces camera frames with numbered s
 ### 2.1 Prepare the Python Side
 
 ```bash
-cd unitree_gpt6/g1d_r1d_navigation                          # all commands in this README are run from the skill directory
+cd skills/g1d_r1d_navigation                          # all commands in this README are run from the skill directory
 python3 -m venv .venv && source .venv/bin/activate      # or: conda create -n navi python=3.10
 python -m pip install -r requirements.txt
 ```
@@ -221,7 +221,7 @@ The end of `config.example.yaml` lists settings tested on G1D + SLAMWARE that re
 ## 4. Code Layout
 
 ```text
-unitree_gpt6/g1d_r1d_navigation/
+skills/g1d_r1d_navigation/
 ├── README.md / README.zh.md / .env.example / .gitignore
 ├── common/                           local preview configuration, contracts, runtime and tests
 ├── config/default.yaml               no-motion preview config for the repository's unified CLI (unrelated to the real-robot runtime)
@@ -586,7 +586,7 @@ Example for Claude Desktop (`claude_desktop_config.json`):
   "mcpServers": {
     "robot": {
       "command": "/path/to/.venv/bin/python",
-      "args": ["/path/to/unitree_roboskills/unitree_gpt6/g1d_r1d_navigation/src/navi_agent/tools/stub_mcp_server.py"]
+      "args": ["/path/to/unitree_roboskills/skills/g1d_r1d_navigation/src/navi_agent/tools/stub_mcp_server.py"]
     }
   }
 }
@@ -668,8 +668,8 @@ In `config.yaml`, set `net` explicitly to the name of the interface connected to
 `src/main.py` provides the same `preview` entry point as the other repository skills. It matches the input name exactly against `waypoints` in `config/default.yaml` and outputs a symbolic plan, **without connecting to the robot or calling a model**. It is independent of the real-robot runtime (`src/navi_agent/`). Run from the repository root:
 
 ```bash
-python -m unitree_gpt6.g1d_r1d_navigation.src.main --instruction home
-bash unitree_gpt6/g1d_r1d_navigation/scripts/preview.sh
+python -m skills.g1d_r1d_navigation.src.main --instruction home
+bash skills/g1d_r1d_navigation/scripts/preview.sh
 ```
 
 ### 13.2 Tests
@@ -679,12 +679,12 @@ Use the navigation environment with `navigation` and `dev` extras installed.
 ```bash
 # Repository-wide checks (repository root)
 for skill in g1d_r1d_navigation/common g1d_gomoku g1d_r1d_navigation; do
-  python -m unittest discover -s "unitree_gpt6/$skill/tests" -p 'test_*.py'
+  python -m unittest discover -s "skills/$skill/tests" -p 'test_*.py'
 done
 python -m ruff check . && python -m ruff format --check .
 
 # Switch from the repository root to the skill directory for the following checks
-cd unitree_gpt6/g1d_r1d_navigation
+cd skills/g1d_r1d_navigation
 # Runtime unit tests: no hardware or SDK required
 pip install pytest
 (cd src/navi_agent && python -m pytest -q)

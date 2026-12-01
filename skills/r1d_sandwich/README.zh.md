@@ -99,7 +99,7 @@ bash r1d check-env
 在仓库根目录运行离线测试，只需要 Python 标准库：
 
 ```bash
-python -m unittest discover -s unitree_gpt6/r1d_sandwich/tests -p 'test_*.py'
+python -m unittest discover -s skills/r1d_sandwich/tests -p 'test_*.py'
 ```
 
 先启动一个升降高度与任务一致的仿真机器人，再对着它预演和检查路点。以下命令不会让机器人运动：
