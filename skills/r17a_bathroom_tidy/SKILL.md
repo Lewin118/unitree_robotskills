@@ -14,9 +14,9 @@ All numbers here were measured on one robot, one tabletop and one set of items. 
 
 Read these when the situation applies:
 
-- Before the first run on a site, or when something does not start: [docs/runbook.md](docs/runbook.md).
+- Before the first run on a site, or when something does not start: [docs/runbook.md](docs/runbook.md). The dashboard page: [docs/dashboard.md](docs/dashboard.md).
 - To know what a run does at each step and why it retried, deferred or gave up: [docs/workflow.md](docs/workflow.md).
-- Before changing a parameter or a skill, and to see how far each skill is verified: [docs/skills.md](docs/skills.md).
+- Before changing a parameter or a skill, and to see how far each skill is verified: [docs/skills.md](docs/skills.md); the base actions step by step: [docs/actions.md](docs/actions.md).
 - Before changing perception, grasping, placing or verification, or when investigating a failure: [docs/lessons.md](docs/lessons.md). Most ideas that look obvious have been tried.
 - Gripper readings, calibration, reachability, fault recovery: [docs/hardware.md](docs/hardware.md).
 

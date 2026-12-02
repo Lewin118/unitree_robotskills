@@ -8,6 +8,13 @@
 
 ## 环境
 
+### 前置条件
+
+- 系统包：`ffmpeg`（相机发布、视频导出）、`cmake` 和 C++ 编译器（编译控制端）；可选 `node`、`google-chrome`（导出成片）。
+- 权限：用户要在 `dialout` 组（串口）和 `video` 组（相机）里，加完重新登录。
+- 机械臂串口：有 `/dev/r1arm` 这个 udev 链接就用它，否则 `/dev/ttyUSB0`；接了多个 USB 串口转接头时设 `R1_ARM_PORT`（`scripts/find_arm_port.sh <转接头序列号>` 能找出来）。
+- 录像相机：`auto:scene` / `auto:top` 只认 V4L 名字里带 "UGREEN" 的相机，别的相机给 `cam_pub` 指定 `--source mjpeg:<设备>`。
+
 ### Python
 
 一个解释器跑全部：任务进程、看板、相机发布、检查脚本。在 Python 3.12 上验证过，语法兼容 3.10。
@@ -49,6 +56,30 @@ git apply ../patches/r1-7a_sdk.patch          # 加 slow_move、夹爪通道（�
 可以写在技能目录的 `.env` 里（模板 `.env.example`，不入库）。模型名默认 `claude-opus-5-5`，用 `R1_VLM_MODEL`（感知）换。每一步的复看（`judge.verify`）先用 `R1_JUDGE_MODEL`，再是 `config/workflow.json` 的 `settings.judge_model`（随包的文件里没设），再是 `R1_VLM_MODEL`。
 「微调」和 `settings.agent.reason = llm` 背后的对话模型是另一个：`R1_AGENT_MODEL`，默认 `claude-opus-5-5`（deepseek 后端：`deepseek-chat`，接口地址 `DEEPSEEK_BASE_URL`；`src/r1task/agent/llm.py`）。
 换模型后先离线对一遍（`scripts/offline/replay_vlm.py`），再上真机。
+
+### 随包的标定和场景数据
+
+作者这一台的值，换设备时当起点：
+
+| 文件 | 内容 | 你的设备 |
+|---|---|---|
+| `config/scene.json` | 台面高度、墙、挡块、扫描位姿、杯子和物品尺寸、给模型的物品描述 | 重新量（见「加一个新场景」） |
+| `state/memory/stage1.json` | 记忆地图：每件东西的原位、哪只杯子里放什么 | 按你的摆法重建或直接改 |
+| `config/workflow.json` | 顺序、每件的参数、全局设置 | 按这套道具调的；保存时校验 |
+| `config/wrist_camera.json`、`config/wrist_fingers_open.png` | 腕部相机内参和安装位；张开的手指在画面里占的区域 | 同型号相机、同样支架可以直接用，否则重标（[hardware.zh.md](hardware.zh.md)） |
+
+### 目录
+
+| 路径 | 内容 |
+|---|---|
+| `src/r1task/core/`、`src/r1task/packs/` | 通用的子任务和单项练习框架；洗漱台场景包 |
+| `src/r1task/agent/` | 整轮的 LangGraph 图、带机械臂锁的机器人工具、自动录制、工作流微调、MCP 服务 |
+| `src/r1task/real/` | 真机代码：`link.py`（机械臂）、`motion.py`（逆解、外形点）、`skills.py` + `skill_catalog.py`、`belief.py` + `vlm.py`（感知）、`judge.py`（复看）、`tidy_run.py`（一件的完整流程）、`scene.py`、`workflow.py` |
+| `src/r1task/common/` | URDF 运动学；可选的 SAM3 分割 |
+| `src/dashboard/` | 看板服务（只用标准库）和页面、相机发布、录制 |
+| `scripts/` | `start_all.sh`、`start_arm.sh`、`stop_arm.sh`、`preflight.py`、`check.sh`、`trial.sh`、`teach.sh`、`py`、`dsh.sh`、视频导出、`offline/` 回放工具 |
+| `assets/r1_7a_dex1/`、`patches/` | URDF 和网格；r1-7a_sdk 的控制端补丁 |
+| `tests/` | 离线回归测试 |
 
 ## 提交前
 
