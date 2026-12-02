@@ -1,0 +1,4 @@
+# Per-run data and local setup state
+runs/
+/config/setup_status.json
+/setup/arm-calibration/r1_d/reports/

@@ -1,0 +1,5 @@
+# Per-run data and site-specific configuration
+runs/
+/config/cam_config_client.yaml
+/config/cam_config_server.yaml
+/manifest.json

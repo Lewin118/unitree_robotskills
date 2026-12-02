@@ -1,3 +1,5 @@
+# Shared rules for every skill. Skills do not ship their own .gitignore.
+
 # Python
 __pycache__/
 *.py[cod]
@@ -13,6 +15,9 @@ venv/
 .coverage
 htmlcov/
 
+# Node
+node_modules/
+
 # Editors and OS files
 .idea/
 .vscode/
@@ -22,30 +27,18 @@ htmlcov/
 .env
 .env.*
 !.env.example
-*.local.yaml
+*.env
+*.local.*
 *.pem
 *.key
 
 # Runtime output and recordings
+# Default runtime workspace of g1d-gomoku, created next to skills/ (outside any skill directory)
 /gomoku-workspace/
-reset_right_state.json
-artifacts/
+runs/
 logs/
-recordings/
 *.log
-
-# Chinese chess: per-run data and site-specific configuration
-/skills/g1d-chess/**/runs/
-/skills/g1d-chess/config/cam_config_client.yaml
-/skills/g1d-chess/config/cam_config_server.yaml
-/skills/g1d-chess/manifest.json
-
-# Chinese chess on R1-D: per-run data and local setup state
-/skills/r1d-chess/**/runs/
-/skills/r1d-chess/config/setup_status.json
-/skills/r1d-chess/setup/arm-calibration/r1_d/reports/
-
-# R1-D sandwich: per-run data and local environment
-/skills/r1d-sandwich/runs/
-/skills/r1d-sandwich/.env
-/skills/r1d-sandwich/.venv/
+captures/
+frames/
+recordings/
+artifacts/
