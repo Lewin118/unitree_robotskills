@@ -7,6 +7,8 @@ description: Operate a Unitree G1-D to play Gomoku autonomously as Black. The ag
 
 English | [中文](SKILL.zh.md)
 
+Safety boundary of this skill: [safety.md](safety.md).
+
 Start a round when the user says “next move” or “execute the next round.” View images, recognize the board, select a move, and plan actions yourself. Do not require the user to provide board coordinates, a board matrix, pixels, or end-effector poses. Coordinates are internal decision/control records only. Do not use a fixed game sequence or a previous round's landing point.
 
 First read the [autonomous execution flow](docs/autonomous_play.md) and [operating rules](docs/operating_guide.md). Read [hardware integration](docs/hardware_integration.md) before the first connection, consult [manipulation methods](docs/manipulation.md) when localization or grasping needs improvement, and follow the [experience data contract](docs/experience.md) for reading/writing experience. Complete the task within current authorization; writing or inspecting code does not authorize operating a physical robot.

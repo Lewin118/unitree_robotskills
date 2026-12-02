@@ -10,6 +10,8 @@ metadata:
 
 English | [中文](SKILL.zh.md)
 
+Safety boundary of this skill: [safety.md](safety.md).
+
 All numbers here were measured on one robot, one tabletop and one set of items. They are starting points, not laws. Setup (controller, Python environment, model access, calibration and scene data) is in the [README](README.md).
 
 Read these when the situation applies:

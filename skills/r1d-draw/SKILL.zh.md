@@ -10,6 +10,8 @@ metadata:
 
 [English](SKILL.md) | 中文
 
+本技能的安全边界：[safety.zh.md](safety.zh.md)。
+
 安装与命令见 [README](README.zh.md)。
 
 按照 **规划 → 测量 → 记录 → 编译导出 → 执行与检查** 完成任务。根据参考图设计笔画，测量实际布局，交付整幅编译作业和 `run.sh`。执行阶段由本地确定性代码连续运行，无需模型逐笔指挥。

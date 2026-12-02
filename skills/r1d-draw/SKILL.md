@@ -10,6 +10,8 @@ metadata:
 
 English | [中文](SKILL.zh.md)
 
+Safety boundary of this skill: [safety.md](safety.md).
+
 Installation and commands are in the [README](README.md).
 
 Work through **plan → measure → record → compile and export → run and check**. Design the strokes from the reference image, measure the real layout, and deliver the compiled whole job with its `run.sh`. Local deterministic code runs the job in one go; no model directs single strokes.

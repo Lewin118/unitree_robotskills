@@ -7,6 +7,8 @@ description: 由 agent 手动控制 Unitree R1-D（R1-A7-D，Dex1 夹爪）下�
 
 [English](SKILL.md) | 中文
 
+本技能的安全边界：[safety.zh.md](safety.zh.md)。
+
 本 skill 的目录就是包根。所有命令在包根下用 `bash r1d <子命令>` 运行（等价于 `python scripts/<入口>.py`，解释器依次取 `R1D_CHESS_PYTHON`、`<包根>/.venv/bin/python`、PATH 上的 `python3`）。脚本、配置、模板和模型都相对包根定位；运行产物只放在 `runs/` 下。执行中的门禁命令一条一条单独发，路径写绝对路径。
 
 看图读棋、选着编排、选手和姿态、每个门禁的判断都由 agent 完成；Python 服务负责预检、token、运动执行和安全停机。

@@ -7,6 +7,8 @@ description: 驱动 Unitree G1-D 自主执黑下五子棋。Agent 看四路图�
 
 [English](SKILL.md) | 中文
 
+本技能的安全边界：[safety.zh.md](safety.zh.md)。
+
 用户说“下一手”“执行下一轮”即开始一轮。自行看图、识别、选点和规划动作，不要求用户输入棋盘坐标、棋局矩阵、像素或末端位姿。坐标只作内部决策及控制记录。不要使用固定棋谱或旧轮落点。
 
 先读 [自主执行流程](docs/autonomous_play.zh.md) 和 [操作规则](docs/operating_guide.zh.md)。第一次连接时再读 [硬件接入](docs/hardware_integration.zh.md)，定位或抓取需要改进时查 [操作方法](docs/manipulation.zh.md)，经验读写遵循 [数据约定](docs/experience.zh.md)。按当前授权完成任务，编写或检查代码不代表获准操作实机。

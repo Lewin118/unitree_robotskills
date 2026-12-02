@@ -7,6 +7,8 @@ description: An agent manually controls a Unitree R1-D (R1-A7-D, Dex1 grippers) 
 
 English | [中文](SKILL.zh.md)
 
+Safety boundary of this skill: [safety.md](safety.md).
+
 The directory of this skill is the package root. Run all commands under the package root with `bash r1d <subcommand>` (equivalent to `python scripts/<entry>.py`; the interpreter is taken, in order, from `R1D_CHESS_PYTHON`, `<package root>/.venv/bin/python`, and the `python3` on PATH). Scripts, configuration, templates, and models are all located relative to the package root; run artifacts go only under `runs/`. Send the gate commands during execution one at a time, each on its own, with absolute paths.
 
 The agent does all of the following: reading the board from images, choosing and sequencing the move, choosing the arm and the poses, and judging every gate. The Python service handles preflight, tokens, motion execution, and safe stop.

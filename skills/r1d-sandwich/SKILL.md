@@ -23,6 +23,8 @@ metadata:
 
 English | [中文](SKILL.zh.md)
 
+Safety boundary of this skill: [safety.md](safety.md).
+
 ## Layout
 
 The directory containing this file is the skill root. Run every command from it as `bash r1d <subcommand>`.

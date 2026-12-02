@@ -2,6 +2,8 @@
 
 [English](README.md) | 中文
 
+本技能的安全边界：[safety.zh.md](safety.zh.md)。
+
 通过自然语言指令控制 Unitree R1-D / G1-D 轮式底盘，让机器人观察环境并自主移动。
 
 目标平台：**R1-D / G1-D 轮式底盘**（共用同一套代码，启动时自动识别机型）。

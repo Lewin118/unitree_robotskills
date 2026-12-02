@@ -2,6 +2,8 @@
 
 English | [中文](README.zh.md)
 
+Safety boundary of this skill: [safety.md](safety.md).
+
 Control a Unitree R1-D / G1-D wheeled base with natural-language instructions, letting the robot observe its surroundings and move autonomously.
 
 Target platforms: **R1-D / G1-D wheeled base** (one codebase; the robot model is detected automatically at startup).

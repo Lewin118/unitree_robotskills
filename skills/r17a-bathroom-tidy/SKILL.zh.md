@@ -10,6 +10,8 @@ metadata:
 
 [English](SKILL.md) | 中文
 
+本技能的安全边界：[safety.zh.md](safety.zh.md)。
+
 这里的数都是在一台机器人、一张台面、一套道具上量的，是起点，不是定律。准备工作（控制端、Python 环境、模型接口、标定和场景数据）见 [README](README.zh.md)。
 
 遇到下面的情况时读对应的文档：

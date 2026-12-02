@@ -7,6 +7,8 @@ description: Operate a Unitree G1 with internal Dex1 grippers to play Chinese ch
 
 English | [中文](SKILL.zh.md)
 
+Safety boundary of this skill: [safety.md](safety.md).
+
 Use this skill directory as the working root. Use the user's Python environment with the dependencies installed and run `python scripts/…` directly. For independent tool calls, confirm the current interpreter or use its absolute path. All scripts, configuration, references, and models are located relative to this directory. Set the working directory and actual absolute paths explicitly in terminal calls; do not reuse shell variables, tokens, or robot state from another session.
 
 Both internal Dex1 grippers default to opening direction `+1`: positive motor angles open the gripper, and `q=0` closes it. Keep this default for ordinary environment migrations; do not reverse it by hand side or make it a mandatory site measurement. Override it only when supported by a different hardware/firmware joint convention. Set the planned `gripper_open_q` to a positive magnitude; the service applies the direction sign before sending it. The client's `--q` takes the signed actual motor angle.

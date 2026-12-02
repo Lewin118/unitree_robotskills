@@ -20,6 +20,8 @@ metadata:
 
 [English](SKILL.md) | 中文
 
+本技能的安全边界：[safety.zh.md](safety.zh.md)。
+
 ## 目录
 
 本文件所在目录就是技能根目录。所有命令都在这里执行：`bash r1d <子命令>`。
