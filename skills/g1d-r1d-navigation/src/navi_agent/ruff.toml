@@ -1,0 +1,21 @@
+# navi_agent is the runtime that drives real hardware (flat import layout).
+# Standalone Ruff config for this skill; it relaxes layout rules and is excluded from ruff format
+# so hardware-driving code is never mass-reformatted.
+target-version = "py310"
+line-length = 100
+src = ["."]  # flat layout: config / core / services are first-party
+
+[lint]
+select = ["E", "F", "I", "UP", "B"]
+extend-ignore = [
+    "E501",  # line length
+    "E701",  # one-line if/for
+    "E702",  # semicolon-separated statements
+    "UP009", # utf-8 coding declaration
+    "UP022", # stdout/stderr=PIPE style
+    "UP031", # % formatting
+    "B905",  # zip() without strict=
+]
+
+[format]
+exclude = ["*"]

@@ -35,17 +35,17 @@ recordings/
 *.log
 
 # Chinese chess: per-run data and site-specific configuration
-/unitree_gpt6/g1d_chess/**/runs/
-/unitree_gpt6/g1d_chess/config/cam_config_client.yaml
-/unitree_gpt6/g1d_chess/config/cam_config_server.yaml
-/unitree_gpt6/g1d_chess/manifest.json
+/skills/g1d-chess/**/runs/
+/skills/g1d-chess/config/cam_config_client.yaml
+/skills/g1d-chess/config/cam_config_server.yaml
+/skills/g1d-chess/manifest.json
 
 # Chinese chess on R1-D: per-run data and local setup state
-/unitree_gpt6/r1d_chess/**/runs/
-/unitree_gpt6/r1d_chess/config/setup_status.json
-/unitree_gpt6/r1d_chess/setup/arm-calibration/r1_d/reports/
+/skills/r1d-chess/**/runs/
+/skills/r1d-chess/config/setup_status.json
+/skills/r1d-chess/setup/arm-calibration/r1_d/reports/
 
 # R1-D sandwich: per-run data and local environment
-/unitree_gpt6/r1d_sandwich/runs/
-/unitree_gpt6/r1d_sandwich/.env
-/unitree_gpt6/r1d_sandwich/.venv/
+/skills/r1d-sandwich/runs/
+/skills/r1d-sandwich/.env
+/skills/r1d-sandwich/.venv/
