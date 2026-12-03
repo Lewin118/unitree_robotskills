@@ -5,7 +5,7 @@ English | [中文](runbook.zh.md)
 For the person who is about to run this system: how to start it, what to check before a run, how to run, how to record and export a film, how to stop, and where to look first when something goes wrong.
 The principles are in [architecture.md](architecture.md) and [workflow.md](workflow.md). Run all commands from the skill directory.
 
-> **Safety**: a software stop is not an emergency stop. While it runs, stay next to the emergency stop / power switch; keep your hands out of the workspace. Read the repository's [docs/safety.md](../../../docs/safety.md) first.
+> **Safety**: a software stop is not an emergency stop. While it runs, stay next to the emergency stop / power switch; keep your hands out of the workspace. Read the [Safety](../../../README.md#safety) section of the repository README first.
 > The arm heats up in FOC even when it is not moving (2026-11-25: about 50 minutes powered, the elbow joint reached 67°C). Drop torque when it is not in use.
 > Drop torque only in the folded rest pose: in any other pose the arm falls when torque is dropped.
 

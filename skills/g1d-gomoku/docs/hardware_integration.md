@@ -118,4 +118,4 @@ python -m unittest tests.test_hardware_contract -v
 python -m unittest tests.test_bundled_model -v
 ```
 
-For operating and record rules see [operating_guide.md](operating_guide.md); for deployment acceptance requirements see the repository's [safety requirements](../../../docs/safety.md).
+For operating and record rules see [operating_guide.md](operating_guide.md); for deployment acceptance requirements see the repository's [safety section](../../../README.md#safety).

@@ -691,7 +691,7 @@ pip install pytest
 (cd host/navi-observer && node --experimental-strip-types --test *.test.ts)
 ```
 
-Real-robot validation is outside the scope of automated testing. Before running on the real robot, confirm each item in [Section 3.6](#36-on-site-checklist) and the repository [safety requirements](../../docs/safety.md).
+Real-robot validation is outside the scope of automated testing. Before running on the real robot, confirm each item in [Section 3.6](#36-on-site-checklist) and the [Safety](../../README.md#safety) section of the repository README.
 
 ---
 

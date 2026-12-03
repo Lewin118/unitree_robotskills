@@ -687,7 +687,7 @@ pip install pytest
 (cd host/navi-observer && node --experimental-strip-types --test *.test.ts)
 ```
 
-真机验证不在自动化测试范围内。在实体机器人上运行之前，请按照 [第 3.6 节](#36-现场检查清单) 与仓库 [安全要求](../../docs/safety.zh.md) 逐项确认。
+真机验证不在自动化测试范围内。在实体机器人上运行之前，请按照 [第 3.6 节](#36-现场检查清单) 与仓库 README 的[安全说明](../../README.zh.md#safety) 逐项确认。
 
 ---
 

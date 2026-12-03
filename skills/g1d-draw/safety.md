@@ -2,7 +2,7 @@
 
 English | [中文](safety.zh.md)
 
-This is the safety boundary specific to this skill. The requirements shared by every skill are in the repository's [Robot execution safety](../../docs/safety.md).
+This is the safety boundary specific to this skill. The requirements shared by every skill are in the repository's the [Safety](../../README.md#safety) section of the repository README.
 
 Painting provides a G1-D / Dex1 hardware backend, connection and feedback checks, URDF / IK compilation, execution stop and control authority management. Compilation and runs still require models, tools and on-site measurements that match the actual device.
 

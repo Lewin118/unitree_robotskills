@@ -93,7 +93,7 @@ Run every tool from `src/` as `python3 -m <dir>.<tool>`.
 
 ## Safety
 
-- These scripts drive a real robot. Read the repository's [docs/safety.md](../../docs/safety.md) first, clear the workspace, have someone on site, and keep the hardware emergency stop within reach.
+- These scripts drive a real robot. Read the repository's [Safety section](../../README.md#safety) first, clear the workspace, have someone on site, and keep the hardware emergency stop within reach.
 - A stop or disconnect that releases torque, or restarting the control program, drops the arm. Support the arm by hand before doing any of them.
 - Run motion scripts in the foreground one step at a time and look at the image between steps. Path checks block with `assert`.
 - Do not strain for a pen that is out of reach: a grasp right at a joint limit ended in a motor error, the controller releasing torque and the arm dropping.

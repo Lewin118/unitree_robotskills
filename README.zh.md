@@ -9,25 +9,26 @@
   </p>
   <p align="center">
     <img src="https://img.shields.io/badge/License-Apache--2.0-blue.svg" alt="License">
-    <img src="https://img.shields.io/badge/Robots-G1--D%20%7C%20R1--D%20%7C%20R1--7a-black" alt="Robots">
-    <img src="https://img.shields.io/badge/Models-GPT%20%7C%20Claude%20%7C%20DeepSeek-6A5ACD" alt="Models">
+    <img src="https://img.shields.io/badge/Robots-R1--D%20%7C%20R1--7a%20%7C%20G1--D%20%7C%20...-black" alt="Robots">
+    <img src="https://img.shields.io/badge/Models-DeepSeek%20%7C%20Qwen%20%7C%20Claude%20%7C%20GPT%20%7C%20...-6A5ACD" alt="Models">
     <img src="https://img.shields.io/badge/Skills-9-2E8B57" alt="Skills">
   </p>
 </div>
 
 **Unitree RobotSkills** 是宇树官方开源的机器人技能库。只要你有一台宇树机器人，把这里的技能接入 Codex、Claude Code 等 Agent，机器人就能完成绘画、下棋、整理桌面等任务，不需要采集数据，也不需要训练模型。
 
-<p align="center">
-  <img src="assets/architecture_v2.zh.png" alt="RobotSkills 架构图，展示通用 Agent Harness、绘画、五子棋、中国象棋、三明治、导航、马克笔整理与洗漱台整理技能，以及 G1-D、R1-D 与 R1-7a 机器人" width="100%">
-</p>
-
 ## 1. 核心特点
 
 1. **开箱即用**：技能由 `SKILL.md` 与相关代码工具构成，接入 Agent 就能执行。
 2. **真机实测**：每个技能都在宇树真机上跑通，见下方的[视频演示](#demo)。
-3. **多款机器人**：支持 [G1-D](https://www.unitree.com/cn/G1-D)、[R1-D](https://www.unitree.com/cn/R1-D)、[R1-7a](https://www.unitree.com/cn/R1-7a)，点击型号可查看产品介绍。
-4. **多种模型与 Agent**：GPT、Claude、DeepSeek 系列模型；Codex、Claude Code、DeepSeek-Harness 等 Agent。
-5. **多种任务，持续扩展**：现有 9 个技能、7 类任务，并会持续增加；可用于上手体验、具身智能研究和落地验证。
+3. **多款机器人**：支持 [R1-D](https://www.unitree.com/cn/R1-D)、[R1-7a](https://www.unitree.com/cn/R1-7a)、[G1-D](https://www.unitree.com/cn/G1-D) 等，点击型号可查看产品介绍。
+4. **多种模型**：支持 DeepSeek、Qwen、Claude、GPT 等系列模型。
+5. **多种 Agent 框架**：支持 DeepSeek-Harness、Claude Code、Codex 等 Agent 框架。
+6. **多种任务，持续扩展**：现有 9 个技能、7 类任务，并会持续增加；可用于上手体验、具身智能研究和落地验证。
+
+<p align="center">
+  <img src="assets/architecture.zh.png" alt="RobotSkills 架构图：上层是 Agent 框架与模型，中间是 Unitree RobotSkills 技能库，下层是 R1-D、R1-7a 与 G1-D 机器人" width="100%">
+</p>
 
 <a id="demo"></a>
 
@@ -36,22 +37,8 @@
 <table>
   <tr>
     <td align="center" colspan="2" width="33%">
-      <a href="assets/demo_draw.mp4"><img src="assets/preview_draw.gif" alt="G1-D 绘画" width="100%"></a>
-      <p><b>绘画</b><br>G1-D（GPT6-Astra）</p>
-    </td>
-    <td align="center" colspan="2" width="33%">
-      <a href="assets/demo_gomoku.mp4"><img src="assets/preview_gomoku.gif" alt="G1-D 五子棋" width="100%"></a>
-      <p><b>五子棋</b><br>G1-D（GPT6-Astra）</p>
-    </td>
-    <td align="center" colspan="2" width="33%">
-      <a href="assets/demo_chess.mp4"><img src="assets/preview_chess.gif" alt="G1-D 中国象棋" width="100%"></a>
-      <p><b>中国象棋</b><br>G1-D（GPT6-Astra）</p>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" colspan="2" width="33%">
-      <a href="assets/demo_navigation.mp4"><img src="assets/preview_navigation.gif" alt="导航" width="100%"></a>
-      <p><b>导航</b><br>R1-D（GPT6-Astra）</p>
+      <a href="assets/demo_navigation.mp4"><img src="assets/preview_navigation.gif" alt="R1-D 自主导航" width="100%"></a>
+      <p><b>自主导航</b><br>R1-D（GPT6-Astra）</p>
     </td>
     <td align="center" colspan="2" width="33%">
       <a href="assets/demo_draw_r1d.mp4"><img src="assets/preview_draw_r1d.gif" alt="R1-D 绘画" width="100%"></a>
@@ -68,11 +55,11 @@
       <p><b>中国象棋</b><br>R1-D（Fable5.2）</p>
     </td>
     <td align="center" colspan="2" width="33%">
-      <a href="assets/demo_sandwich_r1d.mp4"><img src="assets/preview_sandwich_r1d.gif" alt="R1-D 三明治" width="100%"></a>
-      <p><b>三明治</b><br>R1-D（Fable5.2）</p>
+      <a href="assets/demo_sandwich_r1d.mp4"><img src="assets/preview_sandwich_r1d.gif" alt="R1-D 三明治制作" width="100%"></a>
+      <p><b>三明治制作</b><br>R1-D（Fable5.2）</p>
     </td>
     <td align="center" colspan="2" width="33%">
-      <a href="assets/demo_marker_sort.mp4"><img src="assets/preview_marker_sort.gif" alt="马克笔整理" width="100%"></a>
+      <a href="assets/demo_marker_sort.mp4"><img src="assets/preview_marker_sort.gif" alt="R1-7a 马克笔整理" width="100%"></a>
       <p><b>马克笔整理</b><br>R1-7a（Fable5.2）</p>
     </td>
   </tr>
@@ -80,6 +67,20 @@
     <td align="center" colspan="2" width="33%">
       <a href="assets/demo_bathroom_tidy.mp4"><img src="assets/preview_bathroom_tidy.gif" alt="R1-7a 洗漱台整理" width="100%"></a>
       <p><b>洗漱台整理</b><br>R1-7a（Fable5.2）</p>
+    </td>
+    <td align="center" colspan="2" width="33%">
+      <a href="assets/demo_draw.mp4"><img src="assets/preview_draw.gif" alt="G1-D 绘画" width="100%"></a>
+      <p><b>绘画</b><br>G1-D（GPT6-Astra）</p>
+    </td>
+    <td align="center" colspan="2" width="33%">
+      <a href="assets/demo_gomoku.mp4"><img src="assets/preview_gomoku.gif" alt="G1-D 五子棋" width="100%"></a>
+      <p><b>五子棋</b><br>G1-D（GPT6-Astra）</p>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2" width="33%">
+      <a href="assets/demo_chess.mp4"><img src="assets/preview_chess.gif" alt="G1-D 中国象棋" width="100%"></a>
+      <p><b>中国象棋</b><br>G1-D（GPT6-Astra）</p>
     </td>
     <td align="center" colspan="4" width="66%">
       <p><b>持续更新中…</b></p>
@@ -95,19 +96,17 @@
 
 <table>
   <tr><th>任务</th><th>技能</th><th>机器人</th><th>真机实测</th></tr>
-  <tr><td rowspan="2">绘画</td><td><a href="skills/g1d-draw/README.zh.md">g1d-draw</a></td><td>G1-D</td><td>GPT6-Astra</td></tr>
-  <tr><td><a href="skills/r1d-draw/README.zh.md">r1d-draw</a></td><td>R1-D</td><td>Claude Fable 5.2</td></tr>
-  <tr><td>五子棋</td><td><a href="skills/g1d-gomoku/README.zh.md">g1d-gomoku</a></td><td>G1-D</td><td>GPT6-Astra</td></tr>
-  <tr><td rowspan="2">中国象棋</td><td><a href="skills/g1d-chess/README.zh.md">g1d-chess</a></td><td>G1-D</td><td>GPT6-Astra</td></tr>
-  <tr><td><a href="skills/r1d-chess/README.zh.md">r1d-chess</a></td><td>R1-D</td><td>Claude Fable 5.2</td></tr>
-  <tr><td>做三明治</td><td><a href="skills/r1d-sandwich/README.zh.md">r1d-sandwich</a></td><td>R1-D</td><td>Claude Fable 5.2</td></tr>
   <tr><td>自主导航</td><td><a href="skills/g1d-r1d-navigation/README.zh.md">g1d-r1d-navigation</a></td><td>R1-D / G1-D</td><td>GPT6-Astra</td></tr>
-  <tr><td>马克笔整理</td><td><a href="skills/r17a-marker-sort/README.zh.md">r17a-marker-sort</a></td><td>R1-7a</td><td>Claude Fable 5.2<br>GPT-6.1 Terra<br>DeepSeek 4.1 Flash<br>单次花费约 $1.42～$5.93</td></tr>
+  <tr><td>绘画</td><td><a href="skills/r1d-draw/README.zh.md">r1d-draw</a></td><td>R1-D</td><td>Claude Fable 5.2</td></tr>
+  <tr><td>中国象棋</td><td><a href="skills/r1d-chess/README.zh.md">r1d-chess</a></td><td>R1-D</td><td>Claude Fable 5.2</td></tr>
+  <tr><td>三明治制作</td><td><a href="skills/r1d-sandwich/README.zh.md">r1d-sandwich</a></td><td>R1-D</td><td>Claude Fable 5.2</td></tr>
+  <tr><td>马克笔整理</td><td><a href="skills/r17a-marker-sort/README.zh.md">r17a-marker-sort</a></td><td>R1-7a</td><td>DeepSeek 4.1 Flash<br>Claude Fable 5.2<br>GPT-6.1 Terra</td></tr>
   <tr><td>洗漱台整理</td><td><a href="skills/r17a-bathroom-tidy/README.zh.md">r17a-bathroom-tidy</a></td><td>R1-7a</td><td>Claude Fable 5.2</td></tr>
+  <tr><td>绘画</td><td><a href="skills/g1d-draw/README.zh.md">g1d-draw</a></td><td>G1-D</td><td>GPT6-Astra</td></tr>
+  <tr><td>中国象棋</td><td><a href="skills/g1d-chess/README.zh.md">g1d-chess</a></td><td>G1-D</td><td>GPT6-Astra</td></tr>
+  <tr><td>五子棋</td><td><a href="skills/g1d-gomoku/README.zh.md">g1d-gomoku</a></td><td>G1-D</td><td>GPT6-Astra</td></tr>
   <tr><td colspan="4" align="center">持续更新中…</td></tr>
 </table>
-
-表中花费是完成一次任务的大致范围，仅供参考，实际金额取决于所用模型和 API 服务商。
 
 ## 4. 快速上手
 
@@ -133,8 +132,7 @@ unitree_robotskills/
 ├── README.md / README.zh.md / LICENSE
 ├── assets/                      # 演示视频、预览图与架构图
 ├── docs/
-│   ├── architecture.md          # 技能库的架构与约定
-│   └── safety.md                # 真机运行前的安全要求
+│   └── skill-conventions.md     # 技能规范与约定
 └── skills/
     └── <机器人>-<任务>/          # 每个技能一个目录，互相独立
         ├── SKILL.md             # 给 Agent 的操作说明
@@ -142,17 +140,16 @@ unitree_robotskills/
         └── ...                  # 该技能自己的代码、配置与文档
 ```
 
-架构与约定见 [docs/architecture.zh.md](docs/architecture.zh.md)。
+技能规范与约定见 [docs/skill-conventions.zh.md](docs/skill-conventions.zh.md)。
+
+<a id="safety"></a>
 
 ## 6. 安全
 
-**这些技能可以驱动真实机器人，在实际运行前请仔细检查，确保安全。**
+> [!WARNING]
+> 运行中的机器人可能伤人，也可能损坏设备。运行前了解机器人会做哪些动作；运行时人在机器人旁边，硬件急停或断电开关伸手可及；工作区内不要有无关的人和物。你需要对机器人的安全运行负责。
 
-- 所有实体技能都需要匹配的硬件与 SDK 版本、经过验证的坐标与单位、当前标定、清空的场地、现场值守人员，以及触手可及的硬件急停。
-- 软件停止不能替代硬件急停，设备出现危险时，先按现场急停与隔离流程处理，再收集去除个人和现场信息的日志。
-- 不要在无人监护的真实机器人上复现安全问题。安全问题请私下报告给维护者，不要公开利用细节或密钥。
-
-接入硬件前请阅读 [docs/safety.zh.md](docs/safety.zh.md) 和各技能文档中的限制说明。
+每个技能的具体限制见该技能目录下的 `safety.md`。
 
 ## 7. 许可证
 

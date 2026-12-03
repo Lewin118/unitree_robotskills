@@ -2,7 +2,7 @@
 
 English | [中文](safety.zh.md)
 
-This is the safety boundary specific to this skill. The requirements shared by every skill are in the repository's [Robot execution safety](../../docs/safety.md).
+This is the safety boundary specific to this skill. The requirements shared by every skill are in the repository's the [Safety](../../README.md#safety) section of the repository README.
 
 The unified navigation preview CLI entry point provides only a local no-motion preview; it is not a physics simulation. This entry point has no implementation of connection checks, inverse kinematics, obstacle avoidance, contact force control or emergency stop. `--mode hardware` and any non-`preview` configuration are rejected. The robot model in the configuration only verifies that the declarations are consistent; it cannot confirm the actual device.
 

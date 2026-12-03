@@ -118,4 +118,4 @@ python -m unittest tests.test_hardware_contract -v
 python -m unittest tests.test_bundled_model -v
 ```
 
-操作及记录规则见 [operating_guide.zh.md](operating_guide.zh.md)，部署验收要求见仓库 [安全要求](../../../docs/safety.zh.md)。
+操作及记录规则见 [operating_guide.zh.md](operating_guide.zh.md)，部署验收要求见仓库 [安全说明](../../../README.zh.md#safety)。
