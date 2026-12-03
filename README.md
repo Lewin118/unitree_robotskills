@@ -37,49 +37,49 @@
 <table>
   <tr>
     <td align="center" colspan="2" width="33%">
-      <a href="assets/demo_navigation.mp4"><img src="assets/preview_navigation.gif" alt="Navigation on R1-D" width="100%"></a>
+      <a href="assets/demo_navigation.mp4"><img src="assets/preview_navigation.webp" alt="Navigation on R1-D" width="100%"></a>
       <p><b>Navigation</b><br>R1-D (GPT6-Astra)</p>
     </td>
     <td align="center" colspan="2" width="33%">
-      <a href="assets/demo_draw_r1d.mp4"><img src="assets/preview_draw_r1d.gif" alt="Painting on R1-D" width="100%"></a>
+      <a href="assets/demo_draw_r1d.mp4"><img src="assets/preview_draw_r1d.webp" alt="Painting on R1-D" width="100%"></a>
       <p><b>Painting</b><br>R1-D (Fable5.2)</p>
     </td>
     <td align="center" colspan="2" width="33%">
-      <a href="assets/demo_gomuku_r1d.mp4"><img src="assets/preview_gomoku_r1d.gif" alt="Gomoku on R1-D" width="100%"></a>
+      <a href="assets/demo_gomuku_r1d.mp4"><img src="assets/preview_gomoku_r1d.webp" alt="Gomoku on R1-D" width="100%"></a>
       <p><b>Gomoku</b><br>R1-D (Fable5.2)</p>
     </td>
   </tr>
   <tr>
     <td align="center" colspan="2" width="33%">
-      <a href="assets/demo_chess_r1d.mp4"><img src="assets/preview_chess_r1d.gif" alt="Chinese chess on R1-D" width="100%"></a>
+      <a href="assets/demo_chess_r1d.mp4"><img src="assets/preview_chess_r1d.webp" alt="Chinese chess on R1-D" width="100%"></a>
       <p><b>Chinese chess</b><br>R1-D (Fable5.2)</p>
     </td>
     <td align="center" colspan="2" width="33%">
-      <a href="assets/demo_sandwich_r1d.mp4"><img src="assets/preview_sandwich_r1d.gif" alt="Sandwich making on R1-D" width="100%"></a>
+      <a href="assets/demo_sandwich_r1d.mp4"><img src="assets/preview_sandwich_r1d.webp" alt="Sandwich making on R1-D" width="100%"></a>
       <p><b>Sandwich making</b><br>R1-D (Fable5.2)</p>
     </td>
     <td align="center" colspan="2" width="33%">
-      <a href="assets/demo_marker_sort.mp4"><img src="assets/preview_marker_sort.gif" alt="Marker sorting on R1-7a" width="100%"></a>
+      <a href="assets/demo_marker_sort.mp4"><img src="assets/preview_marker_sort.webp" alt="Marker sorting on R1-7a" width="100%"></a>
       <p><b>Marker sorting</b><br>R1-7a (Fable5.2)</p>
     </td>
   </tr>
   <tr>
     <td align="center" colspan="2" width="33%">
-      <a href="assets/demo_bathroom_tidy.mp4"><img src="assets/preview_bathroom_tidy.gif" alt="Bathroom counter tidy on R1-7a" width="100%"></a>
+      <a href="assets/demo_bathroom_tidy.mp4"><img src="assets/preview_bathroom_tidy.webp" alt="Bathroom counter tidy on R1-7a" width="100%"></a>
       <p><b>Bathroom counter tidy</b><br>R1-7a (Fable5.2)</p>
     </td>
     <td align="center" colspan="2" width="33%">
-      <a href="assets/demo_draw.mp4"><img src="assets/preview_draw.gif" alt="Painting on G1-D" width="100%"></a>
+      <a href="assets/demo_draw.mp4"><img src="assets/preview_draw.webp" alt="Painting on G1-D" width="100%"></a>
       <p><b>Painting</b><br>G1-D (GPT6-Astra)</p>
     </td>
     <td align="center" colspan="2" width="33%">
-      <a href="assets/demo_gomoku.mp4"><img src="assets/preview_gomoku.gif" alt="Gomoku on G1-D" width="100%"></a>
+      <a href="assets/demo_gomoku.mp4"><img src="assets/preview_gomoku.webp" alt="Gomoku on G1-D" width="100%"></a>
       <p><b>Gomoku</b><br>G1-D (GPT6-Astra)</p>
     </td>
   </tr>
   <tr>
     <td align="center" colspan="2" width="33%">
-      <a href="assets/demo_chess.mp4"><img src="assets/preview_chess.gif" alt="Chinese chess on G1-D" width="100%"></a>
+      <a href="assets/demo_chess.mp4"><img src="assets/preview_chess.webp" alt="Chinese chess on G1-D" width="100%"></a>
       <p><b>Chinese chess</b><br>G1-D (GPT6-Astra)</p>
     </td>
     <td align="center" colspan="4" width="66%">

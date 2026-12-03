@@ -37,49 +37,49 @@
 <table>
   <tr>
     <td align="center" colspan="2" width="33%">
-      <a href="assets/demo_navigation.mp4"><img src="assets/preview_navigation.gif" alt="R1-D 自主导航" width="100%"></a>
+      <a href="assets/demo_navigation.mp4"><img src="assets/preview_navigation.webp" alt="R1-D 自主导航" width="100%"></a>
       <p><b>自主导航</b><br>R1-D（GPT6-Astra）</p>
     </td>
     <td align="center" colspan="2" width="33%">
-      <a href="assets/demo_draw_r1d.mp4"><img src="assets/preview_draw_r1d.gif" alt="R1-D 绘画" width="100%"></a>
+      <a href="assets/demo_draw_r1d.mp4"><img src="assets/preview_draw_r1d.webp" alt="R1-D 绘画" width="100%"></a>
       <p><b>绘画</b><br>R1-D（Fable5.2）</p>
     </td>
     <td align="center" colspan="2" width="33%">
-      <a href="assets/demo_gomuku_r1d.mp4"><img src="assets/preview_gomoku_r1d.gif" alt="R1-D 五子棋" width="100%"></a>
+      <a href="assets/demo_gomuku_r1d.mp4"><img src="assets/preview_gomoku_r1d.webp" alt="R1-D 五子棋" width="100%"></a>
       <p><b>五子棋</b><br>R1-D（Fable5.2）</p>
     </td>
   </tr>
   <tr>
     <td align="center" colspan="2" width="33%">
-      <a href="assets/demo_chess_r1d.mp4"><img src="assets/preview_chess_r1d.gif" alt="R1-D 中国象棋" width="100%"></a>
+      <a href="assets/demo_chess_r1d.mp4"><img src="assets/preview_chess_r1d.webp" alt="R1-D 中国象棋" width="100%"></a>
       <p><b>中国象棋</b><br>R1-D（Fable5.2）</p>
     </td>
     <td align="center" colspan="2" width="33%">
-      <a href="assets/demo_sandwich_r1d.mp4"><img src="assets/preview_sandwich_r1d.gif" alt="R1-D 三明治制作" width="100%"></a>
+      <a href="assets/demo_sandwich_r1d.mp4"><img src="assets/preview_sandwich_r1d.webp" alt="R1-D 三明治制作" width="100%"></a>
       <p><b>三明治制作</b><br>R1-D（Fable5.2）</p>
     </td>
     <td align="center" colspan="2" width="33%">
-      <a href="assets/demo_marker_sort.mp4"><img src="assets/preview_marker_sort.gif" alt="R1-7a 马克笔整理" width="100%"></a>
+      <a href="assets/demo_marker_sort.mp4"><img src="assets/preview_marker_sort.webp" alt="R1-7a 马克笔整理" width="100%"></a>
       <p><b>马克笔整理</b><br>R1-7a（Fable5.2）</p>
     </td>
   </tr>
   <tr>
     <td align="center" colspan="2" width="33%">
-      <a href="assets/demo_bathroom_tidy.mp4"><img src="assets/preview_bathroom_tidy.gif" alt="R1-7a 洗漱台整理" width="100%"></a>
+      <a href="assets/demo_bathroom_tidy.mp4"><img src="assets/preview_bathroom_tidy.webp" alt="R1-7a 洗漱台整理" width="100%"></a>
       <p><b>洗漱台整理</b><br>R1-7a（Fable5.2）</p>
     </td>
     <td align="center" colspan="2" width="33%">
-      <a href="assets/demo_draw.mp4"><img src="assets/preview_draw.gif" alt="G1-D 绘画" width="100%"></a>
+      <a href="assets/demo_draw.mp4"><img src="assets/preview_draw.webp" alt="G1-D 绘画" width="100%"></a>
       <p><b>绘画</b><br>G1-D（GPT6-Astra）</p>
     </td>
     <td align="center" colspan="2" width="33%">
-      <a href="assets/demo_gomoku.mp4"><img src="assets/preview_gomoku.gif" alt="G1-D 五子棋" width="100%"></a>
+      <a href="assets/demo_gomoku.mp4"><img src="assets/preview_gomoku.webp" alt="G1-D 五子棋" width="100%"></a>
       <p><b>五子棋</b><br>G1-D（GPT6-Astra）</p>
     </td>
   </tr>
   <tr>
     <td align="center" colspan="2" width="33%">
-      <a href="assets/demo_chess.mp4"><img src="assets/preview_chess.gif" alt="G1-D 中国象棋" width="100%"></a>
+      <a href="assets/demo_chess.mp4"><img src="assets/preview_chess.webp" alt="G1-D 中国象棋" width="100%"></a>
       <p><b>中国象棋</b><br>G1-D（GPT6-Astra）</p>
     </td>
     <td align="center" colspan="4" width="66%">
