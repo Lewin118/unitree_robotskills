@@ -11,6 +11,8 @@ The principles are in [architecture.md](architecture.md) and [workflow.md](workf
 
 ## 1. Start the services
 
+How to use the dashboard page itself, with screenshots: [dashboard.md](dashboard.md).
+
 ```bash
 scripts/start_all.sh        # leaves what is already running alone; run it again after the machine reboots
 ```

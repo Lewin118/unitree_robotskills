@@ -11,6 +11,8 @@
 
 ## 1. 起服务
 
+看板页面怎么操作（带截图）见 [dashboard.zh.md](dashboard.zh.md)。
+
 ```bash
 scripts/start_all.sh        # 已经在跑的不动；机器重启后要重新跑一次
 ```

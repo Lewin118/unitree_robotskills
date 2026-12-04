@@ -8,6 +8,13 @@ Run all commands in this document from the skill directory (`skills/r17a-bathroo
 
 ## Environment
 
+### Prerequisites
+
+- Linux packages: `ffmpeg` (camera publishers, video export), `cmake` and a C++ compiler (controller build); optional `node` and `google-chrome` (film export).
+- Permissions: be in the `dialout` group (serial port) and the `video` group (cameras); log in again after adding.
+- Arm port: `/dev/r1arm` if that udev link exists, else `/dev/ttyUSB0`. With several USB serial adapters set `R1_ARM_PORT` (`scripts/find_arm_port.sh <adapter serial>` prints it).
+- Recording cameras: `auto:scene` / `auto:top` only pick cameras whose V4L name contains "UGREEN"; start `cam_pub` with `--source mjpeg:<device>` for others.
+
 ### Python
 
 One interpreter runs everything: the task process, the dashboard, the camera publishers and the check scripts. Verified on Python 3.12; the syntax is compatible with 3.10.
@@ -49,6 +56,30 @@ Judging from the image (perception, the re-check look) goes through the Anthropi
 They can go in `.env` in the skill directory (template `.env.example`; not committed). The model name defaults to `claude-opus-5-5`; change it with `R1_VLM_MODEL` (perception). The per-step verdict (`judge.verify`) uses `R1_JUDGE_MODEL`, then `settings.judge_model` in `config/workflow.json` (not set in the shipped file), then `R1_VLM_MODEL`.
 The chat model behind 「微调」 (tune) and `settings.agent.reason = llm` is separate: `R1_AGENT_MODEL`, default `claude-opus-5-5` (deepseek backend: `deepseek-chat`, endpoint `DEEPSEEK_BASE_URL`; `src/r1task/agent/llm.py`).
 After changing the model, check it offline first (`scripts/offline/replay_vlm.py`), then go to the real robot.
+
+### Shipped calibration and scene data
+
+The author's values, a starting point for another setup:
+
+| File | Contents | For your setup |
+|---|---|---|
+| `config/scene.json` | Tabletop height, walls, blocks, scan poses, cup and item dimensions, item descriptions for the model | Re-measure (see "Adding a new scenario") |
+| `state/memory/stage1.json` | Memory map: home position of every item, which cup holds what | Rebuild or edit for your layout |
+| `config/workflow.json` | Order and parameters per item, global settings | Tuned for these items; validated on save |
+| `config/wrist_camera.json`, `config/wrist_fingers_open.png` | Wrist camera intrinsics and mounting; the image region of the open fingers | Same camera and bracket: usable; otherwise recalibrate ([hardware.md](hardware.md)) |
+
+### Layout
+
+| Path | Contents |
+|---|---|
+| `src/r1task/core/`, `src/r1task/packs/` | Generic subtask and trial framework; the bathroom-counter scenario pack |
+| `src/r1task/agent/` | The run as a LangGraph graph, robot tools with the arm lock, auto-recording, workflow tuning, MCP server |
+| `src/r1task/real/` | Robot code: `link.py` (arm), `motion.py` (IK, collision outline), `skills.py` + `skill_catalog.py`, `belief.py` + `vlm.py` (perception), `judge.py` (verification), `tidy_run.py` (one item end to end), `scene.py`, `workflow.py` |
+| `src/r1task/common/` | URDF kinematics; optional SAM3 segmenter |
+| `src/dashboard/` | Dashboard server (standard library) and pages, camera publishers, recorder |
+| `scripts/` | `start_all.sh`, `start_arm.sh`, `stop_arm.sh`, `preflight.py`, `check.sh`, `trial.sh`, `teach.sh`, `py`, `dsh.sh`, video export, `offline/` replay tools |
+| `assets/r1_7a_dex1/`, `patches/` | URDF and meshes; the controller patch for r1-7a_sdk |
+| `tests/` | Offline regression tests |
 
 ## Before committing
 

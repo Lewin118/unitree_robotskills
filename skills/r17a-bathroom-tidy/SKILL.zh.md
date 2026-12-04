@@ -16,9 +16,9 @@ metadata:
 
 遇到下面的情况时读对应的文档：
 
-- 第一次在一个现场跑，或者有东西起不来：[docs/runbook.zh.md](docs/runbook.zh.md)。
+- 第一次在一个现场跑，或者有东西起不来：[docs/runbook.zh.md](docs/runbook.zh.md)。看板页面怎么用：[docs/dashboard.zh.md](docs/dashboard.zh.md)。
 - 想知道一轮里每一步在做什么，为什么重试、排到最后或放弃：[docs/workflow.zh.md](docs/workflow.zh.md)。
-- 改参数、改技能之前，或者想知道每个技能在真机上验证到哪一步：[docs/skills.zh.md](docs/skills.zh.md)。
+- 改参数、改技能之前，或者想知道每个技能在真机上验证到哪一步：[docs/skills.zh.md](docs/skills.zh.md)；基本动作图解：[docs/actions.zh.md](docs/actions.zh.md)。
 - 改感知、抓取、放置、复看之前，或者排查失败时：[docs/lessons.zh.md](docs/lessons.zh.md)。看起来理所当然的办法大多已经试过。
 - 夹爪读数、标定、可达性、故障恢复：[docs/hardware.zh.md](docs/hardware.zh.md)。
 
