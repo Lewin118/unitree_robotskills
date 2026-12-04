@@ -130,14 +130,24 @@ Click a preview to watch the full video. The demos are sped up, and part of the 
 ```text
 unitree_robotskills/
 ├── README.md / README.zh.md / LICENSE
-├── assets/                      # demo videos, previews and architecture diagrams
+├── assets/                   # demo videos, previews and architecture diagrams
 ├── docs/
-│   └── skill-conventions.md     # skill requirements and conventions
+│   └── skill-conventions.md  # skill requirements and conventions
 └── skills/
-    └── <robot>-<task>/          # one directory per skill, independent of the others
-        ├── SKILL.md             # instructions for the agent
-        ├── README.md            # install, calibration and usage for people
-        └── ...                  # the skill's own code, configuration and docs
+    ├── g1d-r1d-navigation/   # navigation on R1-D / G1-D: follows natural-language instructions, saves and returns to places
+    ├── r1d-draw/             # painting on R1-D: plans strokes from a reference image, measures the paper, then paints
+    ├── r1d-chess/            # Chinese chess on R1-D: reads the board, picks a move with an engine, moves pieces with both arms
+    ├── r1d-sandwich/         # sandwich making on R1-D: locates the ingredients from images and makes a sandwich with both arms
+    ├── r17a-marker-sort/     # marker sorting on R1-7a: puts scattered markers back into the box in colour-number order
+    ├── r17a-bathroom-tidy/   # bathroom counter tidy on R1-7a: with the wrist camera only, puts brushes into cups and stands bottles upright
+    ├── g1d-draw/             # painting on G1-D: plans strokes from a reference image, measures the paper, then paints
+    ├── g1d-chess/            # Chinese chess on G1-D: reads the board, picks a move with an engine, moves pieces with either hand
+    ├── g1d-gomoku/           # Gomoku on G1-D: reads the board from four cameras, picks a point, then picks and places the stone
+    ├── ...                   # more coming soon…
+    └── <robot>-<task>/       # layout of every skill
+        ├── SKILL.md          # instructions for the agent
+        ├── README.md         # install, calibration and usage for people
+        └── ...               # the skill's own code, configuration and docs
 ```
 
 See [docs/skill-conventions.md](docs/skill-conventions.md) for the skill requirements and conventions.

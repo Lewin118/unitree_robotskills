@@ -130,14 +130,24 @@
 ```text
 unitree_robotskills/
 ├── README.md / README.zh.md / LICENSE
-├── assets/                      # 演示视频、预览图与架构图
+├── assets/                   # 演示视频、预览图与架构图
 ├── docs/
-│   └── skill-conventions.md     # 技能规范与约定
+│   └── skill-conventions.md  # 技能规范与约定
 └── skills/
-    └── <机器人>-<任务>/          # 每个技能一个目录，互相独立
-        ├── SKILL.md             # 给 Agent 的操作说明
-        ├── README.md            # 给人看的安装、标定与使用说明
-        └── ...                  # 该技能自己的代码、配置与文档
+    ├── g1d-r1d-navigation/   # R1-D / G1-D 自主导航：按自然语言指令边看边走，可记录并返回地点
+    ├── r1d-draw/             # R1-D 绘画：按参考图规划笔画、测量纸面，再执行作画
+    ├── r1d-chess/            # R1-D 中国象棋：看图识别棋局、引擎选着，双臂抓放走子
+    ├── r1d-sandwich/         # R1-D 三明治制作：看图定位食材，双臂完成一份三明治
+    ├── r17a-marker-sort/     # R1-7a 马克笔整理：把散落的马克笔按颜色编号插回笔盒
+    ├── r17a-bathroom-tidy/   # R1-7a 洗漱台整理：仅凭腕部相机把牙具放回杯中、瓶子立回原位
+    ├── g1d-draw/             # G1-D 绘画：按参考图规划笔画、测量纸面，再执行作画
+    ├── g1d-chess/            # G1-D 中国象棋：看图识别棋局、引擎选着，左右手抓放走子
+    ├── g1d-gomoku/           # G1-D 五子棋：四路相机识别棋局，自主选点并抓取落子
+    ├── ...                   # 持续更新中…
+    └── <机器人>-<任务>/      # 技能目录模板
+        ├── SKILL.md          # 给 Agent 的操作说明
+        ├── README.md         # 给人看的安装、标定与使用说明
+        └── ...               # 该技能自己的代码、配置与文档
 ```
 
 技能规范与约定见 [docs/skill-conventions.zh.md](docs/skill-conventions.zh.md)。
