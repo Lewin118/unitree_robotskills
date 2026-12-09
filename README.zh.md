@@ -59,7 +59,7 @@
       <p><b>三明治制作</b><br>R1-D（Fable5.2）</p>
     </td>
     <td align="center" colspan="2" width="33%">
-      <a href="assets/demo_marker_sort.mp4"><img src="assets/preview_marker_sort.webp" alt="R1-7a 马克笔整理" width="100%"></a>
+      <a href="assets/demo_marker_sort.zh.mp4"><img src="assets/preview_marker_sort.zh.webp" alt="R1-7a 马克笔整理" width="100%"></a>
       <p><b>马克笔整理</b><br>R1-7a（Fable5.2）</p>
     </td>
   </tr>
