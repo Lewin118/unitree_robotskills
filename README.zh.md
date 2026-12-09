@@ -37,7 +37,7 @@
 <table>
   <tr>
     <td align="center" colspan="2" width="33%">
-      <a href="assets/demo_navigation.mp4"><img src="assets/preview_navigation.webp" alt="R1-D 自主导航" width="100%"></a>
+      <a href="assets/demo_navigation.zh.mp4"><img src="assets/preview_navigation.zh.webp" alt="R1-D 自主导航" width="100%"></a>
       <p><b>自主导航</b><br>R1-D（GPT6-Astra）</p>
     </td>
     <td align="center" colspan="2" width="33%">
