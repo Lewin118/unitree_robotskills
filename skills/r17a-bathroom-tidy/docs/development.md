@@ -64,9 +64,26 @@ The author's values, a starting point for another setup:
 | File | Contents | For your setup |
 |---|---|---|
 | `config/scene.json` | Tabletop height, walls, blocks, scan poses, cup and item dimensions, item descriptions for the model | Re-measure (see "Adding a new scenario") |
-| `state/memory/stage1.json` | Memory map: home position of every item, which cup holds what | Rebuild or edit for your layout |
 | `config/workflow.json` | Order and parameters per item, global settings | Tuned for these items; validated on save |
 | `config/wrist_camera.json`, `config/wrist_fingers_open.png` | Wrist camera intrinsics and mounting; the image region of the open fingers | Same camera and bracket: usable; otherwise recalibrate ([hardware.md](hardware.md)) |
+
+### Memory map (built per site)
+
+Two files in `state/memory/` are generated on your machine and are not in the repository:
+
+| File | What it is | How it is made |
+|---|---|---|
+| `stage1.json` | The **memory map**: where every item belongs and which item goes in which cup, i.e. what the counter looks like when tidy. Every run reads it to decide where to put things back (the dashed circles on the dashboard map) | Once per layout, see below. Runs read it and never change it |
+| `cup_features.json` | Colour ranges of the two cups, used by live tracking | Learned automatically while running; until then fixed colour ranges are used. Delete it after changing the lighting or the cups |
+
+Where the items are **now** is not stored here: every run scans the counter again before it starts and looks again after each item.
+
+Build the memory map whenever the layout changes (new site, items moved, other cups), before the first run:
+
+- **Scan** (recommended): lay every item out at its home position, step away, run `scripts/py -m r1task.real.pipeline remember`. The arm looks from 17 poses (about 3 minutes) and writes `state/memory/stage1.json`; the previous one is kept as `stage1_before_<time>.json`. Needs SAM3 (see "Python" above).
+- **By hand** (no SAM3): copy [docs/examples/stage1.example.json](examples/stage1.example.json) (the map of the author's counter) to `state/memory/stage1.json` and change, per item, `base_xy` (centre of the bottom face, base_link, metres), `z_top` (height of the top) and `inside` (the cup it goes in, or `null`). The other fields are scan details and can stay.
+
+Without a memory map `preflight.py` reports FAIL and a run stops before the arm moves, saying how to build it.
 
 ### Layout
 
@@ -143,9 +160,7 @@ The generic layer (`core`) and the orchestration layer (`agent`) do not need to 
 1. `src/r1task/packs/<name>.py`: export `PACK = Pack(name=…, title=…, observe=…)`, and for each subtask write `setup` (how a person lays it out), `check` (start conditions),
    `run`, `guard` (whether anything else was broken after it is done). The task drop-down in the dashboard top bar lists it automatically (`/api/packs`).
 2. Items: `config/scene.json` (dimensions, the description given to the multimodal model), `src/r1task/real/items.py` (grasp defaults, segmentation prompts), `items` in `config/workflow.json` (parameters). The per-item `skill` key is validated but not used for dispatch: which skill runs follows from `inside` in the memory map (in a cup → `into_cup`, else stand) plus the item's `hang` / `upright` parameters (`tidy_run.do_item`).
-3. The memory map `state/memory/stage1.json`: the home position of every item, and which item is inserted in which. Two ways:
-   - Lay everything out at its home position, then scan to build the map: `scripts/py -m r1task.real.pipeline remember` (17 views, about 3 minutes, needs SAM3);
-   - Or edit directly, in this file, each item's `base_xy` (centre of the bottom face, base_link coordinates, metres), `z_top`, `inside` (which cup it is inserted in).
+3. The memory map `state/memory/stage1.json`: build it for the new layout by scanning or by hand, see "Memory map" above.
 4. Site and prop geometry in `config/scene.json` (base_link coordinates, metres / radians; validate with `scripts/py -m r1task.real.scene`). For another counter, other cups or other items of the same kind, edit only this file:
 
    | Key | What it is |

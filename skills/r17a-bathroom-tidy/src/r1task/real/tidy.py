@@ -28,7 +28,7 @@ from .look import colours
 from .refine import bottom_pixels, scene_footprints, scene_to_plane
 from .seg_server import segment_remote
 from .views import TABLE_Z
-from .world import MEMORY, World, say
+from .world import World, read_memory, say
 
 OUT = Path("state/tidy")
 PROMPTS = {"toothpaste": ("toothpaste tube", "white tube"), "cleanser": ("facial cleanser tube", "white and blue tube", "white tube"),
@@ -96,7 +96,8 @@ def look_wrist(arm, name: str) -> dict | None:
                 head_out = ans["choice"] == "near"          # 相机在底座这边：远端 = 朝外端。盖子在近端 = 封口朝外 = 可以直接竖
             else:
                 head_out = None
-    home = np.array(json.loads(MEMORY.read_text())["items"][name].get("base_xy") or json.loads(MEMORY.read_text())["items"][name]["xyz"][:2])
+    m = read_memory()["items"][name]
+    home = np.array(m.get("base_xy") or m["xyz"][:2])
     return {"pose": "lying", "top": np.round(top, 4).tolist(), "bottom": np.round(bottom, 4).tolist(), "xy": np.round(best["xy"], 4).tolist(),
             "length": round(best["length"], 3), "width": round(best["width"], 3), "score": best["score"], "source": "wrist", "head_out": head_out,
             "dist_to_home": round(float(np.linalg.norm(best["xy"] - home)), 3)}
@@ -304,7 +305,7 @@ def look(identify: bool | None = None, arm=None, focus=None, reuse_s: float = 0.
     calib = scene_cam.load()
     img = scene_image()
     rgb = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
-    mem = json.loads(MEMORY.read_text())["items"]
+    mem = read_memory()["items"]
     cands = segment_remote(OUT / "_scene.jpg", prompts=sorted({p for ps in PROMPTS.values() for p in ps}), shape=img.shape[:2])
     masks = [(s, m) for lst in cands.values() for s, m in lst if 600 < m.sum() < 60000]
     cam_o = -cv2.Rodrigues(np.array(calib["rvec"]))[0].T @ np.array(calib["tvec"])

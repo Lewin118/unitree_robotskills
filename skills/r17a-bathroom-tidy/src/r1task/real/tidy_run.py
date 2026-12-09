@@ -20,7 +20,7 @@ from . import belief as belief_mod
 from . import scene_cam
 from .tidy import OUT, cups_wrist, look, look_wrist, perception, tilt_in_scene
 from .views import TABLE_Z
-from .world import World, say
+from .world import World, read_memory, say
 
 SIDE_Q = np.array([1.35, 0.20, 0.0, 0.20, 0.0, -0.30, 0.0])     # 整条臂摆到台面左前角外：第三视角一点不挡
 WRIST = lambda: perception() == "wrist"        # noqa: E731  只靠腕部相机 + 位置记忆（默认）
@@ -687,6 +687,7 @@ def plan_steps(names: list[str]) -> list[dict]:
 
 
 def run(names=None) -> list[dict]:
+    read_memory()                                        # 没有记忆地图就在动手前停下，报怎么生成
     wf, order, retries = configure()
     say("info", f"工作流 v{wf.get('version')}：顺序 {' → '.join(INFO[n]['zh'] for n in order)}，失败重试 {retries} 次，复看 = {'模型看图（拿不准问人）' if SETTINGS.get('verify') == 'llm' else '几何'}", stage="reason")
     names = [n for n in (names or order) if n in HANDLING]

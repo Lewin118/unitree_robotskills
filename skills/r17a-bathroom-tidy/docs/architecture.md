@@ -145,8 +145,8 @@ flowchart LR
 |---|---|---|
 | `config/workflow.json` | The order, the parameters of each item, global settings; validated on save, old versions are kept in `state/workflow_history/`. The per-item `skill` key is validated but not used for dispatch: which skill runs follows from `inside` in the memory map (in a cup → `into_cup`, else stand) plus the item's `hang` / `upright` parameters | ✓ |
 | `config/wrist_camera.json` | Wrist camera intrinsics and mounting pose (self-calibrated from scans) | ✓ |
-| `state/memory/stage1.json` | Memory map: the home position of every item, and which item is inserted in which | ✓ |
-| `state/memory/cup_features.json` | Colour features of the two cups (learned while running) | ✓ |
+| `state/memory/stage1.json` | Memory map: the home position of every item, and which item is inserted in which | Built per site ([development.md](development.md#memory-map-built-per-site)); example in `docs/examples/` |
+| `state/memory/cup_features.json` | Colour features of the two cups (learned while running) | Runtime |
 | `state/memory/belief.json` · `cup_track.json` | Current state of the position memory; the track of this run's cup close looks | Runtime |
 | `state/tidy/log.jsonl` | The result of every attempt on every item (skill, score, reason, who judged) | Runtime |
 | `state/tidy/judge.jsonl` | Each image judgement side by side with the geometric verdict | Runtime |

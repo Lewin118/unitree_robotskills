@@ -19,6 +19,7 @@ from .camera import Camera
 from .items import PROMPTS
 from .memory_map import assign, candidates, hull, locate, sighting
 from .views import TABLE_Z
+from .world import read_memory
 
 #: 质心离台面不到这么高 = 躺着（立着的杯子质心在 8 cm，躺着的最粗也就半径 3.5 cm）
 LYING_BELOW = 0.045
@@ -131,7 +132,7 @@ def diff(obs: dict, mem: dict) -> dict:
 
 if __name__ == "__main__":
     folder = sys.argv[1]
-    mem = json.loads(Path(sys.argv[2] if len(sys.argv) > 2 else "state/memory/stage1.json").read_text())
+    mem = json.loads(Path(sys.argv[2]).read_text()) if len(sys.argv) > 2 else read_memory()
     obs = observe(folder)
     obs["diff"] = diff(obs, mem)
     Path(str(folder) + "_obs.json").write_text(json.dumps(obs, indent=1, ensure_ascii=False))

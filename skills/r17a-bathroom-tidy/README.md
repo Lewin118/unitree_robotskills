@@ -39,6 +39,9 @@ git checkout 92f3251 && git apply ../patches/r1-7a_sdk.patch && ./build.sh x86 &
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 cp .env.example .env               # model access: ANTHROPIC_API_KEY (or ANTHROPIC_AUTH_TOKEN + ANTHROPIC_BASE_URL)
 
+# once per layout: lay the items out where they belong, then build the memory map (docs/development.md, "Memory map")
+scripts/py -m r1task.real.pipeline remember
+
 # every time
 scripts/py scripts/preflight.py    # read-only check: ok / WARN / FAIL per item
 scripts/start_all.sh               # cameras + dashboard at http://127.0.0.1:8099/

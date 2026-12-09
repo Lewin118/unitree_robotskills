@@ -25,7 +25,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.graph import END, START, StateGraph
 
 from r1task.real.items import INFO
-from r1task.real.world import World, say
+from r1task.real.world import MEMORY, NO_MEMORY, World, say
 
 from . import tools
 from .llm import structured
@@ -276,6 +276,9 @@ def build():
 
 def run(names: list[str] | None = None, backend: str | None = None, reason: str | None = None) -> dict:
     from r1task.real import workflow
+    if not MEMORY.is_file():                             # 没有记忆地图就不知道往哪放：不录制、不动臂，直接说怎么生成
+        say("error", NO_MEMORY, stage="reason")
+        raise FileNotFoundError(NO_MEMORY)
     agent = workflow.load()["settings"].get("agent", {})
     state: TidyState = {"run_id": uuid.uuid4().hex[:8], "backend": backend or agent.get("backend", "claude"),
                         "reason": reason or agent.get("reason", "rule"), "names": names or []}

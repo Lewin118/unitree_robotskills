@@ -51,10 +51,13 @@ def packages() -> list[tuple]:
 
 def files() -> list[tuple]:
     rows = []
-    need = ["config/workflow.json", "config/scene.json", "config/wrist_camera.json", "config/wrist_fingers_open.png", "state/memory/stage1.json",
+    need = ["config/workflow.json", "config/scene.json", "config/wrist_camera.json", "config/wrist_fingers_open.png",
             "assets/r1_7a_dex1/r1_7a_dex1.urdf"]
     missing = [f for f in need if not (ROOT / f).is_file()]
-    rows.append((FAIL, "shipped data", "missing: " + ", ".join(missing)) if missing else (OK, "shipped data", "workflow, calibration, memory map, URDF"))
+    rows.append((FAIL, "shipped data", "missing: " + ", ".join(missing)) if missing else (OK, "shipped data", "workflow, calibration, URDF"))
+    rows.append((OK, "memory map", "state/memory/stage1.json") if (ROOT / "state/memory/stage1.json").is_file() else
+                (FAIL, "memory map", "not built yet: lay the items out at their home positions, then scripts/py -m r1task.real.pipeline remember "
+                                     "(or write it by hand from docs/examples/stage1.example.json), see docs/development.md"))
     try:
         from r1task.real import workflow
         bad = workflow.validate(workflow.load())

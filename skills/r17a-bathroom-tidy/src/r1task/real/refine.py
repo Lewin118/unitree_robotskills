@@ -24,7 +24,7 @@ from .camera import Camera
 from .items import BASE_R, INFO, PROMPTS, STANDING
 from .memory_map import assign, candidates, sighting
 from .views import TABLE_Z
-from .world import MEMORY
+from .world import MEMORY, read_memory
 
 
 def sightings(folder):
@@ -227,7 +227,7 @@ def describe(mem: dict) -> list[str]:
 
 
 def run(folder: str | None = None, check_scene: bool = True) -> dict:
-    mem = json.loads(MEMORY.read_text())
+    mem = read_memory()
     folder = folder or mem["scan"].split("（")[0]
     views, cam, grip_free, per_item, per_view = sightings(folder)
     fp = footprints(per_item, per_view, cam, grip_free, mem["items"])

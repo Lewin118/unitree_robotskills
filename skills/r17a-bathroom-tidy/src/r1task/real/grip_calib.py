@@ -19,6 +19,7 @@ from .link import RealArm
 from .motion import Obstacles, Planner, plan_side_grasp
 from .scan import REST
 from .views import TABLE_Z
+from .world import read_memory
 
 LADDER = (0.25, 0.35, 0.50, 0.70, 0.95)
 ROI = (slice(60, 300), slice(200, 440))        # 两指之间、指尖以上的那块画面
@@ -35,7 +36,7 @@ def shift(a, b) -> tuple[float, float]:
 
 def run(name: str, xy, z_top: float, width: float, below_top: float, lift_m: float = 0.02, speed: float = 0.12,
         body_top: float | None = None, max_force: float = 1.0, retreat: str = "axis") -> dict:
-    items = json.loads(Path("state/memory/stage1.json").read_text())["items"]
+    items = read_memory()["items"]
     P, arm = Planner(), RealArm(speed=speed)
     obs = Obstacles(TABLE_Z, items)
     if body_top is not None:        # 瓶身到这里为止，再往上是细的泵头：掌根 / 相机只需要让开瓶身
@@ -117,7 +118,7 @@ if __name__ == "__main__":
     ap.add_argument("--max-force", type=float, default=1.0)
     ap.add_argument("--retreat", choices=["axis", "back"], default="axis")
     a = ap.parse_args()
-    it = json.loads(Path("state/memory/stage1.json").read_text())["items"][a.name]
+    it = read_memory()["items"][a.name]
     r = run(a.name, a.xy or it["xyz"][:2], a.z_top if a.z_top is not None else it["z_top"],
             a.width or it["width"], a.below_top, body_top=a.body_top, max_force=a.max_force, retreat=a.retreat)
     print("最小能提起的夹力:", r["min_force"])

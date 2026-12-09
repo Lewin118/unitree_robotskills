@@ -37,7 +37,7 @@ for k, (det, _) in zip(sorted(last), done):
         f = x if x["pose"] == "lying" or "alt" not in x else x["alt"]
         ext = f" 远端 {np.round(f['top'], 3)} 近端 {np.round(f['bottom'], 3)} 长 {f['length']:.3f} 朝外端是头 {f.get('head_out')} 远端拍全 {f.get('top_clean')}" if f.get("top") is not None else f" xy {np.round(x['xy'], 3)}"
         print(f"  视角 {k} {n:11s} {x['pose']:8s}" + (f" iou {x.get('iou')} xy {np.round(x['xy'], 3)}" if n.startswith("cup") else ext))
-mem = json.loads(B.MEMORY.read_text())["items"]
+mem = B.read_memory()["items"]
 for n in ("handwash", "cleanser"):
     obs = [det[n] for det, _ in done if n in det]
     if obs: print(n, "各眼:", [o["pose"] for o in obs], "→", B.decide_pose(n, obs, mem[n].get("base_xy") or mem[n]["xyz"][:2]))

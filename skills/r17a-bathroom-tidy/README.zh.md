@@ -39,6 +39,9 @@ git checkout 92f3251 && git apply ../patches/r1-7a_sdk.patch && ./build.sh x86 &
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 cp .env.example .env               # 模型接口：ANTHROPIC_API_KEY（或 ANTHROPIC_AUTH_TOKEN + ANTHROPIC_BASE_URL）
 
+# 每换一次摆法做一次：把东西摆到该放的位置，扫描建记忆地图（docs/development.zh.md「记忆地图」）
+scripts/py -m r1task.real.pipeline remember
+
 # 每次
 scripts/py scripts/preflight.py    # 只读检查：逐项 ok / WARN / FAIL
 scripts/start_all.sh               # 相机 + 看板 http://127.0.0.1:8099/

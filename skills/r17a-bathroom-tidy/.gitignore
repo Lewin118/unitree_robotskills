@@ -7,12 +7,8 @@ __pycache__/
 # Runtime output: camera frames, logs, recordings, per-run state
 frames/
 logs/
+# (includes state/memory/: the memory map is built per site, see docs/development.md)
 state/*
-!state/memory/
-state/memory/*
-# Shipped: the reference memory map and the learned cup colour features
-!state/memory/stage1.json
-!state/memory/cup_features.json
 
 # Backups written before a recalibration
 config/scene_camera_before_*.json

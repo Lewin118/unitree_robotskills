@@ -28,7 +28,7 @@ from .memory_map import classify_white
 from .scene import SCENE
 from .seg_server import segment_remote
 from .views import TABLE_Z
-from .world import MEMORY, ROOT, say
+from .world import ROOT, read_memory, say
 
 OUT = ROOT / "state" / "tidy"
 BELIEF = ROOT / "state" / "memory" / "belief.json"
@@ -539,7 +539,7 @@ def decide_pose(name: str, obs: list, home_xy) -> tuple[str, str]:
 
 def _cup_homes() -> dict:
     """两只杯子现在的位置：这一轮看到过就用看到的（位置记忆），否则用记忆地图里的原位。"""
-    mem = json.loads(MEMORY.read_text())["items"]
+    mem = read_memory()["items"]
     bel = Belief.load().d
     return {c: (bel[c]["xy"] if c in bel and bel[c].get("conf", 0) >= 0.5 else (mem[c].get("base_xy") or mem[c]["xyz"][:2])) for c in mem if c.startswith("cup")}
 
@@ -586,7 +586,7 @@ def look(arm, identify: bool | None = None, poses=None, focus=None, reuse_s: flo
         from . import workflow
         identify = workflow.load()["settings"].get("identify", "colour") == "llm"
     cam, fing = Camera.load(), _fingers()
-    mem = json.loads(MEMORY.read_text())["items"]
+    mem = read_memory()["items"]
     home = {n: (mem[n].get("base_xy") or mem[n]["xyz"][:2]) for n in mem}
     arm.payload_kg = 0
     arm.grip(0.078)
@@ -834,6 +834,7 @@ class Belief:
 CUP_GEOM = {c: {k: float(g[k]) for k in ("r_top", "r_base", "rim_z")} for c, g in SCENE["cups"].items()}       # config/scene.json
 
 
+#: 两只杯子的外观特征：运行时边跑边学（_learn_cup），不随仓库带；还没学过时实时跟踪用写死的颜色范围
 FEATURES = ROOT / "state" / "memory" / "cup_features.json"
 
 
@@ -863,6 +864,7 @@ def _learn_cup(name: str, rgb, mask, iou: float) -> None:
         new["n"] = 1
     new["t"] = time.strftime("%F %T")
     d[name] = new
+    FEATURES.parent.mkdir(parents=True, exist_ok=True)
     FEATURES.write_text(json.dumps(d, ensure_ascii=False, indent=1))
 
 

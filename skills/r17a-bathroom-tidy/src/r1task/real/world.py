@@ -23,7 +23,17 @@ from .views import TABLE_Z
 ROOT = Path(__file__).resolve().parents[3]
 WORLD = ROOT / "state" / "world.json"
 NOTES = ROOT / "state" / "world_notes.json"
+#: 记忆地图：每件东西的原位、谁插在谁里面。每个场地自己生成，不随仓库带（格式见 docs/examples/stage1.example.json）
 MEMORY = ROOT / "state" / "memory" / "stage1.json"
+NO_MEMORY = ("还没有记忆地图 state/memory/stage1.json：先把物品摆到原位，跑 scripts/py -m r1task.real.pipeline remember 扫描建图"
+             "（需要 SAM3），或照 docs/examples/stage1.example.json 手写（见 docs/development.md「记忆地图」）")
+
+
+def read_memory() -> dict:
+    """读记忆地图；还没生成时报清楚怎么生成。"""
+    if not MEMORY.is_file():
+        raise FileNotFoundError(NO_MEMORY)
+    return json.loads(MEMORY.read_text())
 
 #: 找躺着的物品时额外用的提示词，和「这个掩码是不是它」的颜色 / 形状判据
 EXTRA_PROMPTS = {"brush_black": ("black toothbrush", "black stick"), "brush_cream": ("beige toothbrush", "toothbrush"),
@@ -207,7 +217,7 @@ class World:
 
     def _load_memory(self) -> None:
         """原位（记忆地图上的虚线圈）一律以 state/memory/stage1.json 为准。"""
-        mem = json.loads(MEMORY.read_text())
+        mem = read_memory()
         self.relations, self.describe = mem.get("relations", {}), mem.get("describe", [])
         self.memory = {}
         for name, m in mem["items"].items():

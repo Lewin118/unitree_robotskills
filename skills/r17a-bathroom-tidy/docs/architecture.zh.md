@@ -145,8 +145,8 @@ flowchart LR
 |---|---|---|
 | `config/workflow.json` | 顺序、每件的参数、全局设置；保存时校验，旧版留在 `state/workflow_history/`。每件的 `skill` 键会校验，但不用来选技能：用哪个技能由记忆地图里的 `inside`（在杯子里 → `into_cup`，否则竖到原位）加上这件的 `hang` / `upright` 参数决定 | ✓ |
 | `config/wrist_camera.json` | 腕部相机内参、安装位（扫描自标定） | ✓ |
-| `state/memory/stage1.json` | 记忆地图：每件东西的原位、谁插在谁里面 | ✓ |
-| `state/memory/cup_features.json` | 两只杯子的颜色特征（边跑边学） | ✓ |
+| `state/memory/stage1.json` | 记忆地图：每件东西的原位、谁插在谁里面 | 每个场地自己生成（[development.zh.md](development.zh.md)「记忆地图」）；示例在 `docs/examples/` |
+| `state/memory/cup_features.json` | 两只杯子的颜色特征（边跑边学） | 运行时 |
 | `state/memory/belief.json` · `cup_track.json` | 位置记忆的现状、本轮杯子近看的轨迹 | 运行时 |
 | `state/tidy/log.jsonl` | 每件每次的结果（技能、评分、原因、谁判的） | 运行时 |
 | `state/tidy/judge.jsonl` | 每次看图判断和几何判定的对照 | 运行时 |

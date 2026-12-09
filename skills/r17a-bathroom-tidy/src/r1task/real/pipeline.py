@@ -64,6 +64,7 @@ def remember(folder: str | None = None) -> dict:
         finally:
             park(arm)
     say("act", "SAM3 分割每个视角，按颜色认出七件物品，多视角求交定位置和高度", stage="inspect")
+    MEMORY.parent.mkdir(parents=True, exist_ok=True)
     if MEMORY.is_file():
         shutil.copy(MEMORY, MEMORY.with_name(f"stage1_before_{stamp}.json"))
     m = memory_map.build(folder, str(MEMORY), masks_pkl=folder + "_masks.pkl")
