@@ -65,7 +65,7 @@
   </tr>
   <tr>
     <td align="center" colspan="2" width="33%">
-      <a href="assets/demo_bathroom_tidy.mp4"><img src="assets/preview_bathroom_tidy.webp" alt="R1-7a 洗漱台整理" width="100%"></a>
+      <a href="assets/demo_bathroom_tidy.zh.mp4"><img src="assets/preview_bathroom_tidy.zh.webp" alt="R1-7a 洗漱台整理" width="100%"></a>
       <p><b>洗漱台整理</b><br>R1-7a（Fable5.2）</p>
     </td>
     <td align="center" colspan="2" width="33%">

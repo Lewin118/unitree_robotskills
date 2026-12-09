@@ -5,7 +5,7 @@
 R1-7a 机械臂、Dex1-1 夹爪和**一只腕部相机**整理卫生间的洗漱台。五件东西乱放（可以叠着）：牙膏和两支牙刷放进各自的杯子，洗面奶和洗手液立回原来那一排。Agent 的做法见 [SKILL.zh.md](SKILL.zh.md)。
 
 <p align="center">
-  <a href="../../assets/demo_bathroom_tidy.mp4"><img src="../../assets/preview_bathroom_tidy.gif" alt="演示：完整一轮" width="100%"></a><br>
+  <a href="../../assets/demo_bathroom_tidy.zh.mp4"><img src="../../assets/preview_bathroom_tidy.zh.webp" alt="演示：完整一轮" width="100%"></a><br>
   <sub>完整一轮（加速播放），点击看视频。</sub>
 </p>
 

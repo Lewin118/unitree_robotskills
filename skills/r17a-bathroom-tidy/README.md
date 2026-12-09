@@ -5,7 +5,7 @@ English | [中文](README.zh.md)
 An R1-7a arm with a Dex1-1 gripper and **one wrist camera** tidies a bathroom counter. Five items lie scattered, possibly stacked: the toothpaste and two toothbrushes go into their cups, the facial cleanser and the hand wash are stood upright back in their row. Agent workflow: [SKILL.md](SKILL.md).
 
 <p align="center">
-  <a href="../../assets/demo_bathroom_tidy.mp4"><img src="../../assets/preview_bathroom_tidy.gif" alt="Demo: a full run" width="100%"></a><br>
+  <a href="../../assets/demo_bathroom_tidy.mp4"><img src="../../assets/preview_bathroom_tidy.webp" alt="Demo: a full run" width="100%"></a><br>
   <sub>A full run, sped up. Click for the video.</sub>
 </p>
 
