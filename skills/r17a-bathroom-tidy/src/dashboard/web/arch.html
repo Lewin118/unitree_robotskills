@@ -121,6 +121,7 @@
 </section>
 
 </main>
+<script type="module" src="./i18n.js"></script>
 <script>
 const esc = (s) => String(s ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 fetch('/api/workflow').then((r) => r.json()).then(({ workflow: wf, stats }) => {

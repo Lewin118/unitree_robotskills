@@ -3,12 +3,15 @@
  *   实时：直接开这个页面 —— 各路相机、任务面板、日志都是现在的；顶上的控制条选画面、调亮度、录制、导出成片。
  *   渲染：scripts/demo_video.mjs 开 /film?render=1&views=scene,wrist，用 window.demo 逐帧摆一条录制、截图合成 mp4。
  * 画面可选 1~3 路（scene 全景 / wrist 腕部 / top 俯视），排在最前的是左边的大画面。
+ * ?lang=en：英文版（面板、日志都换成英文，说法见 plain_en.js）。
  */
 import { plainText } from './plain.js';
+import { toEnglish, ITEM_EN, ACTION_EN } from './plain_en.js';
 
 const $ = (id) => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
 const RENDER = Q.has('render');
+const EN = Q.get('lang') === 'en';
 const CAMS = ['scene', 'wrist', 'top'];
 const post = (url) => fetch(url, { method: 'POST' }).then((r) => r.json()).catch(() => ({}));
 
@@ -80,9 +83,10 @@ addEventListener('resize', fit);
 // ---------------------------------------------------------------------------
 // 任务面板 + 日志
 const STEP_OF = { explore: 'see', inspect: 'see', reason: 'plan', execute: 'act', verify: 'check' };
-const STEP_ZH = { see: '识别', plan: '规划', act: '执行', check: '确认' };
+const STEP_ZH = EN ? { see: 'Perceive', plan: 'Plan', act: 'Execute', check: 'Verify' } : { see: '识别', plan: '规划', act: '执行', check: '确认' };
 const STEP_AT = { see: 0.2, plan: 0.45, act: 0.75, check: 0.92 };
-const TAG = { think: '思考', act: '动作', observe: '观察', done: '完成', error: '异常', info: '提示', stage: '阶段' };
+const TAG = EN ? { think: 'Think', act: 'Act', observe: 'Observe', done: 'Done', error: 'Error', info: 'Info', stage: 'Stage' }
+  : { think: '思考', act: '动作', observe: '观察', done: '完成', error: '异常', info: '提示', stage: '阶段' };
 const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 /** 深色底上看得清的物品颜色：太暗的（黑牙刷）提成浅灰。 */
 function tint(hex) {
@@ -92,43 +96,47 @@ function tint(hex) {
 
 function renderTask() {
   const w = M.world || {}, plan = w.plan || [], mem = w.memory || {};
+  const name = (k) => (EN ? ITEM_EN[k] : mem[k]?.zh) || k;
   if (w.goal && !/^整理结束|完成$|没成$/.test(w.goal)) M.goal = w.goal;
-  $('t-goal').textContent = CFG.title || M.goal || '整理洗漱台';
+  $('t-goal').textContent = CFG.title || (EN ? 'Tidy the bathroom counter' : M.goal || '整理洗漱台');
   const done = plan.filter((p) => p.status === 'done').length, doing = plan.find((p) => p.status === 'doing');
   const step = STEP_OF[M.stage] || null;
   const item = $('t-item');
   if (doing) {
-    item.textContent = mem[doing.item]?.zh || doing.item; item.style.color = tint(mem[doing.item]?.color);
-    $('t-doing').textContent = `正在：${step ? STEP_ZH[step] + ' · ' : ''}${doing.action || ''}`;
+    item.textContent = name(doing.item); item.style.color = tint(mem[doing.item]?.color);
+    $('t-doing').textContent = EN ? `Now: ${step ? STEP_ZH[step] + ' · ' : ''}${ACTION_EN[doing.action] || ''}` : `正在：${step ? STEP_ZH[step] + ' · ' : ''}${doing.action || ''}`;
   } else {
     // 每件都有结果了（成 / 没成）= 这一轮结束；有没成的就照实写几件没完成，不能显示成「准备中」
     const failed = plan.filter((p) => p.status === 'failed').length, all = plan.length && done === plan.length, over = plan.length && done + failed === plan.length;
-    item.textContent = all ? '全部完成' : over ? '整理结束' : plan.length ? '准备中' : '待命';
+    item.textContent = EN ? (all ? 'All done' : over ? 'Finished' : plan.length ? 'Preparing' : 'Standby') : all ? '全部完成' : over ? '整理结束' : plan.length ? '准备中' : '待命';
     item.style.color = all ? 'var(--green)' : over ? 'var(--fg)' : 'var(--dim)';
-    $('t-doing').textContent = !plan.length ? '' : all ? '每件东西都回到了原位' : over ? `${failed} 件没有完成` : '正在：识别台面上的物品';
+    $('t-doing').textContent = !plan.length ? '' : EN ? (all ? 'Every item is back in place' : over ? `${failed} not completed` : 'Now: finding the items on the counter')
+      : all ? '每件东西都回到了原位' : over ? `${failed} 件没有完成` : '正在：识别台面上的物品';
   }
-  $('t-count').textContent = plan.length ? `已完成 ${done} / ${plan.length}` : '';
+  $('t-count').textContent = plan.length ? (EN ? `Done ${done} / ${plan.length}` : `已完成 ${done} / ${plan.length}`) : '';
   const ended = plan.length > 0 && plan.every((p) => p.status === 'done' || p.status === 'failed');
   for (const s of $('steps').children) s.classList.toggle('on', s.dataset.s === step && plan.length > 0 && !ended);
   $('items').innerHTML = plan.map((p) => {
     const st = p.status === 'done' ? 'done' : p.status === 'doing' ? 'doing' : p.status === 'failed' ? 'failed' : 'todo';
     const frac = st === 'done' || st === 'failed' ? 1 : st === 'doing' ? (STEP_AT[step] ?? 0.1) : 0;
-    const txt = st === 'done' ? '已归位' : st === 'doing' ? `进行中${step ? ' · ' + STEP_ZH[step] : ''}` : st === 'failed' ? '未完成' : '待处理';
-    return `<div class="row ${st}"><i class="dot" style="background:${tint(mem[p.item]?.color)}"></i><span class="nm">${esc(mem[p.item]?.zh || p.item)}</span>`
+    const txt = EN ? (st === 'done' ? 'In place' : st === 'doing' ? `${step ? STEP_ZH[step] : 'In progress'}` : st === 'failed' ? 'Not done' : 'Pending')
+      : st === 'done' ? '已归位' : st === 'doing' ? `进行中${step ? ' · ' + STEP_ZH[step] : ''}` : st === 'failed' ? '未完成' : '待处理';
+    return `<div class="row ${st}"><i class="dot" style="background:${tint(mem[p.item]?.color)}"></i><span class="nm">${esc(name(p.item))}</span>`
       + `<div class="bar"><i style="width:${Math.round(frac * 100)}%"></i></div><span class="st">${txt}</span></div>`;
   }).join('');
 }
 
 function renderLog() {
   $('rows').innerHTML = M.events.slice(-7).map((e) =>
-    `<div class="r"><time>${new Date(e.t * 1000).toLocaleTimeString('zh-CN', { hour12: false })}</time><i>▶</i><span>【${TAG[e.kind] || '记录'}】${esc(e.text)}</span></div>`).join('');
+    `<div class="r"><time>${new Date(e.t * 1000).toLocaleTimeString(EN ? 'en-GB' : 'zh-CN', { hour12: false })}</time><i>▶</i><span>${EN ? `[${TAG[e.kind] || 'Log'}] ` : `【${TAG[e.kind] || '记录'}】`}${esc(e.text)}</span></div>`).join('');
 }
 
 /** 收一条事件（原始的）。返回这条有没有改动画面。 */
 function feed(ev) {
   let changed = false;
   if (ev.stage && STEP_OF[ev.stage] && ev.stage !== M.stage) { M.stage = ev.stage; changed = true; }
-  const text = plainText(ev);
+  let text = plainText(ev);
+  if (EN && text) text = toEnglish(text);
   if (text == null || !text.trim()) return changed;
   const last = M.events[M.events.length - 1];
   if (last && last.text === text) return changed;
@@ -281,6 +289,18 @@ function controls() {
   };
 }
 
+/** 英文版：页面上写死的那些字换成英文。 */
+function english() {
+  document.documentElement.lang = 'en';
+  document.body.classList.add('en');
+  const CAM = { scene: 'Overview camera', wrist: 'Wrist camera', top: 'Overhead camera' };
+  for (const c of CAMS) { $('v-' + c).querySelector('.chip').textContent = CAM[c]; $('v-' + c).querySelector('.off').textContent = CAM[c] + ' · no image'; }
+  for (const s of $('steps').children) s.textContent = STEP_ZH[s.dataset.s];
+  document.querySelector('#task .ttl small').textContent = 'Task';
+  document.querySelector('#log .head b').textContent = 'AGENT / TASK PROGRESS';
+  document.querySelector('#log .head span').textContent = 'Action log';
+}
+
 // ---------------------------------------------------------------------------
 (async () => {
   try { Object.assign(CFG, await fetch('/api/film').then((r) => r.json())); } catch { /* 用默认 */ }
@@ -302,6 +322,7 @@ function controls() {
   for (const kv of (Q.get('tone') || '').split(',')) { const [c, v] = kv.split(':'); if (CAMS.includes(c) && +v > 0) CFG.tone[c] = +v; }
   if (+Q.get('sat') > 0) CFG.sat = +Q.get('sat');
   if (Q.get('title')) CFG.title = Q.get('title');
+  if (EN) english();
   layout(); fit(); renderAll();
   if (RENDER) { window.demo.ready = true; return; }
   for (const c of CAMS) liveCam(c);

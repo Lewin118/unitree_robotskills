@@ -1,7 +1,9 @@
 /**
  * 看板前端：三画面（第三视角 / 腕部 / URDF+关节轨迹）+ agent 思考链路。
  * 数据：/api/meta（一次）、/api/state、/api/agent（SSE 流）
+ * ?lang=en：英文版（i18n.js，显示时换，数据不动）
  */
+import { trJson, untrJson } from './i18n.js';
 import { ArmView } from './arm-view.js';
 import { JointTrace } from './trace.js';
 import { plainText } from './plain.js';
@@ -681,7 +683,7 @@ async function openWorkflow() {
   S.wf = wf;
   $('wf-ver').textContent = `v${wf.version}` + (wf.edited ? ` · ${wf.edited.t} 改` : '');
   $('wf-doc').textContent = wf.doc || '';
-  $('wf-text').value = JSON.stringify(wf, null, 1);
+  $('wf-text').value = JSON.stringify(trJson(wf), null, 1);
   $('wf-msg').textContent = ''; $('wf-msg').className = 'wf-msg';
   const order = wf.order.filter((n) => wf.items[n]?.enabled !== false);
   $('wf-flow').innerHTML = ['看一圈', ...order.map((n) => wf.items[n].zh), '收回断力'].map((t, i, a) =>
@@ -710,7 +712,7 @@ function initTools() {
   $('wf-save').onclick = async () => {
     const msg = $('wf-msg');
     let body;
-    try { body = JSON.stringify(JSON.parse($('wf-text').value)); } catch (e) { msg.className = 'wf-msg bad'; msg.textContent = 'JSON 写错了：' + e.message; return; }
+    try { body = JSON.stringify(untrJson(JSON.parse($('wf-text').value), S.wf)); } catch (e) { msg.className = 'wf-msg bad'; msg.textContent = 'JSON 写错了：' + e.message; return; }
     const r = await fetch('/api/workflow', { method: 'POST', body }).then((x) => x.json());
     if (r.ok) { await openWorkflow(); $('wf-msg').className = 'wf-msg ok'; $('wf-msg').textContent = `已保存为 v${r.version}，下一轮整理生效`; }
     else { msg.className = 'wf-msg bad'; msg.textContent = '没保存：' + (r.errors || []).join('；'); }

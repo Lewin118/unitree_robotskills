@@ -17,7 +17,7 @@ R1-7a 机械臂、Dex1-1 夹爪和**一只腕部相机**整理卫生间的洗漱
 
 **探索 → 检索定位 → 测量 → 夹取 → 放置 → 轻移 / 推压 → 收回。** 下面是把黑牙刷放进粉杯，上面是全景相机，下面是腕部相机：
 
-![放进杯子的每一步](docs/img/seq_into_cup.jpg)
+![放进杯子的每一步](docs/img/seq_into_cup.zh.jpg)
 
 | 动作 | 一句话 |
 | --- | --- |
@@ -46,7 +46,7 @@ scripts/start_all.sh               # 相机 + 看板 http://127.0.0.1:8099/
 
 摆好道具、人离开工作区，点 **「开始整理」**。一轮约 12 分钟：上电、夹爪回零（手里有东西会掉）、扫一圈、逐件整理、自动录制，结束时收回断力。
 
-![看板操作演示](docs/img/dashboard_walkthrough.gif)
+![看板操作演示](docs/img/dashboard_walkthrough.zh.gif)
 
 看板显示相机画面、记忆地图、机械臂姿态和思考链路，也能回放录制、导出视频、改工作流。说明见 [docs/dashboard.zh.md](docs/dashboard.zh.md)。命令行：`scripts/py -m r1task.agent run [物品…]`。环境细节见 [docs/development.zh.md](docs/development.zh.md)。
 

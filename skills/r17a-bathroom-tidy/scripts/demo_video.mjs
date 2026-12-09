@@ -14,6 +14,7 @@
 //                  拉开比例 = 想 / 等 / 空走更快、合爪松手这些细节更慢
 //   --crop top:0.444,0.074,0.994,0.911   film：先裁出这一块再放大（占整幅的比例 x0,y0,x1,y1；多路用 ; 隔开，top:off = 不裁）。俯视默认就裁台面
 //   --title 文字   film：任务面板上的标题（默认用任务自己的目标）
+//   --lang en      film：英文版（面板、日志都是英文）
 //   --target 45    成片总长（秒）：各段倍速一起调到正好这么长。film 默认 45；demo 不给就用基准倍速（约 105 秒）
 //   --gamma 0.60,0.66   demo：两路相机画面的提亮程度（第三视角,腕部；越小越亮）
 //   --plan         只打印时间表（各段多少秒、剪掉多少），不渲染
@@ -153,7 +154,7 @@ const label = (f) => (FILM ? JSON.stringify(`×${f.speed < 9.5 ? f.speed.toFixed
 // ---------------------------------------------------------------------------
 // 并行：自己起 N 个子进程各渲染一段（--part k/N），最后无损拼接
 const JOBS = +opt('jobs', 4), PART = opt('part', null);
-const PASS = ['style', 'views', 'bright', 'tone', 'sat', 'align', 'speeds', 'crop', 'title', 'gamma', 'target', 'fps', 'port'].flatMap((k) => (opt(k, null) != null && opt(k, null) !== true ? ['--' + k, String(opt(k))] : []));
+const PASS = ['style', 'views', 'bright', 'tone', 'sat', 'align', 'speeds', 'crop', 'title', 'lang', 'gamma', 'target', 'fps', 'port'].flatMap((k) => (opt(k, null) != null && opt(k, null) !== true ? ['--' + k, String(opt(k))] : []));
 if (!PART && !opt('shots', null) && JOBS > 1) {
   report({ state: 'run', progress: 0 });
   const parts = Array.from({ length: JOBS }, (_, k) => `${out}.part${k + 1}.mp4`);
@@ -204,7 +205,7 @@ const shot = async () => Buffer.from((await send('Page.captureScreenshot', { for
 await send('Runtime.enable'); await send('Page.enable');
 await send('Emulation.setDeviceMetricsOverride', { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false });
 const qs = (o) => Object.entries(o).filter(([, v]) => v != null && v !== true).map(([k, v]) => `&${k}=${encodeURIComponent(v)}`).join('');
-await send('Page.navigate', { url: FILM ? `${BASE}/film?render=1${qs({ views: opt('views', null), bright: opt('bright', null), tone: opt('tone', null), sat: opt('sat', null), align: opt('align', null), crop: opt('crop', null), title: opt('title', null) })}`
+await send('Page.navigate', { url: FILM ? `${BASE}/film?render=1${qs({ views: opt('views', null), bright: opt('bright', null), tone: opt('tone', null), sat: opt('sat', null), align: opt('align', null), crop: opt('crop', null), title: opt('title', null), lang: opt('lang', null) })}`
   : `${BASE}/?demo=1${qs({ gamma: opt('gamma', null) })}` });
 for (let k = 0; k < 60 && !(await ev('!!window.demo?.ready')); k++) await sleep(500);
 if (!(await ev(`demo.open(${JSON.stringify(S.rec.id)})`))) { console.error('页面里打不开这条录制'); bye(1); }

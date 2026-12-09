@@ -2,10 +2,10 @@
 
 English | [中文](dashboard.zh.md)
 
-The dashboard is a web page: live camera views, the memory map and the arm pose; one button to start tidying; what the robot is thinking and doing at each step; recording, replay and video export. Its labels are in Chinese, so they are quoted below with a translation.
+The dashboard is a web page: live camera views, the memory map and the arm pose; one button to start tidying; what the robot is thinking and doing at each step; recording, replay and video export. The page is in Chinese by default; add `?lang=en` to the address for English (the pictures here are the English version). Labels are quoted below in Chinese with a translation.
 
 ```bash
-scripts/start_all.sh          # starts the camera publishers and the dashboard; open http://127.0.0.1:8099/
+scripts/start_all.sh          # starts the camera publishers and the dashboard; open http://127.0.0.1:8099/?lang=en
 ```
 
 ![Dashboard overview](img/dashboard.jpg)
@@ -66,7 +66,7 @@ The ☀ button on each camera adjusts brightness and contrast of the display onl
 **「🎬 拍摄」 (Film)** in the top bar opens `/film`: a dark layout with a large scene view, the wrist view (and the overhead view), a task panel and a task log. The page is live, so use it to set up cameras and lighting.
 
 - Control bar at the top (fades after a few seconds without mouse movement): choose the 「画面」 (views), 「亮度」 (brightness), toggle 「高帧率录制」 (high frame rate recording), 「全景⇄俯视」 swaps the scene and overhead cameras.
-- Start the run from the dashboard; afterwards select the recording here, set a target length and press 「导出成片」 (Export film). Pauses are cut and the motion is played back at a matching speed. Needs `node`, `google-chrome` and `ffmpeg`.
+- Start the run from the dashboard; afterwards select the recording here, set a target length and press 「导出成片」 (Export film). Pauses are cut and the motion is played back at a matching speed. Needs `node`, `google-chrome` and `ffmpeg`. For an English video, open `/film?lang=en` and render from the command line with `--lang en`: `node scripts/demo_video.mjs <recording> out.mp4 --style film --lang en`.
 
 ![Film mode](img/film_mode.jpg)
 

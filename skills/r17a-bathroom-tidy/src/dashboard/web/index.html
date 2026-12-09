@@ -497,6 +497,11 @@
   .it.done .st { color: var(--s-ready); font-weight: 600; }
   .it.failed .st { color: var(--s-error); font-weight: 600; }
   .it.doing .ic { animation: orb 1.6s ease-in-out infinite; }
+  /* 英文版（?lang=en）：字比中文长，物品格子里的名字可折行，步骤条和按钮收紧 */
+  html[lang="en"] .it { padding: 10px 2px 8px; }
+  html[lang="en"] .it .nm { white-space: normal; text-align: center; font-size: 11.5px; line-height: 1.15; }
+  html[lang="en"] .wn { padding: 5px 8px; }
+  html[lang="en"] .pill-btn { padding-left: 12px; padding-right: 12px; white-space: nowrap; }
 
   .wf { flex: none; margin: 0 20px; padding: 12px 14px 12px; border-radius: 16px; background: var(--panel); }
   .wf-cap, .tl-cap { display: flex; align-items: baseline; gap: 8px; font-size: 11.5px; font-weight: 650; letter-spacing: .08em; color: var(--muted); }
