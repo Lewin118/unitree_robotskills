@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import sys
 import time
 from pathlib import Path
@@ -24,9 +25,9 @@ ROOT = Path(__file__).resolve().parents[3]
 WORLD = ROOT / "state" / "world.json"
 NOTES = ROOT / "state" / "world_notes.json"
 #: 记忆地图：每件东西的原位、谁插在谁里面。每个场地自己生成，不随仓库带（格式见 docs/examples/stage1.example.json）
-MEMORY = ROOT / "state" / "memory" / "stage1.json"
-NO_MEMORY = ("还没有记忆地图 state/memory/stage1.json：先把物品摆到原位，跑 scripts/py -m r1task.real.pipeline remember 扫描建图"
-             "（需要 SAM3），或照 docs/examples/stage1.example.json 手写（见 docs/development.md「记忆地图」）")
+MEMORY = Path(os.environ.get("R1_MEMORY") or ROOT / "state" / "memory" / "stage1.json")   # R1_MEMORY：多场地切换用（scripts/site.py）
+NO_MEMORY = (f"还没有记忆地图 {MEMORY.relative_to(ROOT) if MEMORY.is_relative_to(ROOT) else MEMORY}：先把物品摆到原位，跑 scripts/py -m r1task.real.pipeline remember 扫描建图"
+             "（需要 SAM3），或照 docs/examples/stage1.example.json 手写（见 docs/new-site.zh.md）")
 
 
 def read_memory() -> dict:

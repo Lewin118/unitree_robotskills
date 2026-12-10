@@ -7,8 +7,12 @@
 """
 from __future__ import annotations
 
+import contextlib
 import copy
+import io
 import math
+import os
+import shutil
 import sys
 import unittest
 from pathlib import Path
@@ -341,3 +345,44 @@ class PackTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SiteProfiles(unittest.TestCase):
+    """scripts/site.py：新建场地、切过去、记忆地图跟着走；单独一份测试目录，不碰仓库里的 sites/。"""
+
+    def setUp(self):
+        import importlib.util, tempfile
+        spec = importlib.util.spec_from_file_location("site_tool", Path(__file__).resolve().parents[1] / "scripts" / "site.py")
+        self.site = importlib.util.module_from_spec(spec); spec.loader.exec_module(self.site)
+        self.tmp = Path(tempfile.mkdtemp())
+        self.site.ROOT = self.tmp
+        self.site.SITES = self.tmp / "sites"
+        self.env = {k: v for k, v in os.environ.items() if k not in ("R1_SCENE", "R1_WORKFLOW", "R1_MEMORY")}
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_new_use_and_memory_path(self):
+        (self.tmp / "config").mkdir()
+        for f in ("scene.json", "workflow.json", "wrist_camera.json"):          # 复制来源
+            (self.tmp / f).write_text("{}")
+            shutil.copy(self.tmp / f, self.tmp / "config" / f)
+        os.environ.update(self.env)
+        os.environ["R1_SCENE"], os.environ["R1_WORKFLOW"] = str(self.tmp / "scene.json"), str(self.tmp / "workflow.json")
+        self.assertEqual(self.site.main(["new", "lab2"]), 0)
+        for f in ("scene.json", "workflow.json", "wrist_camera.json"):
+            self.assertTrue((self.tmp / "sites" / "lab2" / "config" / f).is_file(), f)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(self.site.main(["use", "lab2"]), 0)
+        lines = dict(l.strip().removeprefix("export ").split("=", 1) for l in out.getvalue().splitlines() if "=" in l)
+        self.assertEqual(lines["R1_SCENE"], '"%s"' % (self.tmp / "sites" / "lab2" / "config" / "scene.json"))
+        self.assertIn("state/memory/sites/lab2.json", lines["R1_MEMORY"])
+
+    def test_memory_map_follows_r1_memory(self):
+        """R1_MEMORY 指到哪，整理时读的就是哪份记忆地图。"""
+        import subprocess
+        env = dict(self.env, R1_MEMORY=str(self.tmp / "other.json"), PYTHONPATH=str(Path(__file__).resolve().parents[1] / "src"))
+        got = subprocess.run([sys.executable, "-c", "from r1task.real import world; print(world.MEMORY)"],
+                             capture_output=True, text=True, env=env).stdout.strip()
+        self.assertEqual(got, str(self.tmp / "other.json"))

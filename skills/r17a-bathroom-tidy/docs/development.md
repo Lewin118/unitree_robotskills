@@ -63,7 +63,7 @@ The author's values, a starting point for another setup:
 
 | File | Contents | For your setup |
 |---|---|---|
-| `config/scene.json` | Tabletop height, walls, blocks, scan poses, cup and item dimensions, item descriptions for the model | Re-measure (see "Adding a new scenario") |
+| `config/scene.json` | Tabletop height, walls, blocks, scan poses, cup and item dimensions, item descriptions for the model | Re-measure (see [new-site.md](new-site.md)) |
 | `config/workflow.json` | Order and parameters per item, global settings | Tuned for these items; validated on save |
 | `config/wrist_camera.json`, `config/wrist_fingers_open.png` | Wrist camera intrinsics and mounting; the image region of the open fingers | Same camera and bracket: usable; otherwise recalibrate ([hardware.md](hardware.md)) |
 
@@ -84,6 +84,19 @@ Build the memory map whenever the layout changes (new site, items moved, other c
 - **By hand** (no SAM3): copy [docs/examples/stage1.example.json](examples/stage1.example.json) (the map of the author's counter) to `state/memory/stage1.json` and change, per item, `base_xy` (centre of the bottom face, base_link, metres), `z_top` (height of the top) and `inside` (the cup it goes in, or `null`). The other fields are scan details and can stay.
 
 Without a memory map `preflight.py` reports FAIL and a run stops before the arm moves, saying how to build it.
+
+### Several counters (`sites/`)
+
+One profile per counter under `sites/<name>/` (scene geometry, workflow, camera calibration), switched with environment variables — no code or file copying:
+
+```bash
+scripts/py scripts/site.py new lab2      # copy the current config into sites/lab2/
+eval "$(scripts/py scripts/site.py use lab2)"   # R1_SCENE / R1_WORKFLOW / R1_MEMORY for this shell (or put them in .env)
+scripts/py scripts/site.py list          # current profile, and which have a memory map
+scripts/py scripts/site.py save lab2     # store the current workflow back into the profile
+```
+
+The memory map of a profile lives in `state/memory/sites/<name>.json`; each is built once with `pipeline remember`. Step by step for a new counter: [new-site.md](new-site.md).
 
 ### Layout
 
@@ -160,7 +173,7 @@ The generic layer (`core`) and the orchestration layer (`agent`) do not need to 
 1. `src/r1task/packs/<name>.py`: export `PACK = Pack(name=…, title=…, observe=…)`, and for each subtask write `setup` (how a person lays it out), `check` (start conditions),
    `run`, `guard` (whether anything else was broken after it is done). The task drop-down in the dashboard top bar lists it automatically (`/api/packs`).
 2. Items: `config/scene.json` (dimensions, the description given to the multimodal model), `src/r1task/real/items.py` (grasp defaults, segmentation prompts), `items` in `config/workflow.json` (parameters). The per-item `skill` key is validated but not used for dispatch: which skill runs follows from `inside` in the memory map (in a cup → `into_cup`, else stand) plus the item's `hang` / `upright` parameters (`tidy_run.do_item`).
-3. The memory map `state/memory/stage1.json`: build it for the new layout by scanning or by hand, see "Memory map" above.
+3. The memory map `state/memory/stage1.json`: build it for the new layout by scanning or by hand, see "Memory map" above; the end-to-end checklist for a new counter is [new-site.md](new-site.md).
 4. Site and prop geometry in `config/scene.json` (base_link coordinates, metres / radians; validate with `scripts/py -m r1task.real.scene`). For another counter, other cups or other items of the same kind, edit only this file:
 
    | Key | What it is |

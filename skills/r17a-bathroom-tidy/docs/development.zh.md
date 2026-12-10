@@ -63,7 +63,7 @@ git apply ../patches/r1-7a_sdk.patch          # 加 slow_move、夹爪通道（�
 
 | 文件 | 内容 | 你的设备 |
 |---|---|---|
-| `config/scene.json` | 台面高度、墙、挡块、扫描位姿、杯子和物品尺寸、给模型的物品描述 | 重新量（见「加一个新场景」） |
+| `config/scene.json` | 台面高度、墙、挡块、扫描位姿、杯子和物品尺寸、给模型的物品描述 | 重新量（见 [new-site.zh.md](new-site.zh.md)） |
 | `config/workflow.json` | 顺序、每件的参数、全局设置 | 按这套道具调的；保存时校验 |
 | `config/wrist_camera.json`、`config/wrist_fingers_open.png` | 腕部相机内参和安装位；张开的手指在画面里占的区域 | 同型号相机、同样支架可以直接用，否则重标（[hardware.zh.md](hardware.zh.md)） |
 
@@ -84,6 +84,19 @@ git apply ../patches/r1-7a_sdk.patch          # 加 slow_move、夹爪通道（�
 - **手写**（没有 SAM3 时）：把 [docs/examples/stage1.example.json](examples/stage1.example.json)（作者那张台面的记忆地图）复制成 `state/memory/stage1.json`，逐件改 `base_xy`（底面中心，base_link 坐标，米）、`z_top`（顶端高度）、`inside`（插在哪只杯子里，没有就是 `null`）。其余字段是扫描的细节，可以不动。
 
 没有记忆地图时，`preflight.py` 会报 FAIL；开始整理会在机械臂动之前停下，并提示怎么生成。
+
+### 多场地（`sites/`）
+
+每个场地一个配置目录 `sites/<名字>/`（现场几何、工作流、相机标定），靠环境变量切换，不改代码、不复制文件：
+
+```bash
+scripts/py scripts/site.py new lab2      # 把当前配置复制到 sites/lab2/
+eval "$(scripts/py scripts/site.py use lab2)"   # 当前 shell 用 R1_SCENE / R1_WORKFLOW / R1_MEMORY（也可以写进 .env）
+scripts/py scripts/site.py list          # 现在用哪个，哪些建了记忆地图
+scripts/py scripts/site.py save lab2     # 把当前工作流存回这个场地
+```
+
+每个场地的记忆地图在 `state/memory/sites/<名字>.json`，各跑一次 `pipeline remember` 生成。换一张台面的完整步骤见 [new-site.zh.md](new-site.zh.md)。
 
 ### 目录
 
@@ -160,7 +173,7 @@ scripts/check.sh       # 约 15 s，不碰硬件、不调模型
 1. `src/r1task/packs/<名字>.py`：导出 `PACK = Pack(name=…, title=…, observe=…)`，为每个子任务写 `setup`（人怎么摆）、`check`（起始条件）、
    `run`、`guard`（做完别的东西坏没坏）。看板顶栏的任务下拉会自动列出它（`/api/packs`）。
 2. 物品：`config/scene.json`（尺寸、给大模型的描述）、`src/r1task/real/items.py`（抓法默认值、分割提示词）、`config/workflow.json` 的 `items`（参数）。每件的 `skill` 键会校验，但不用来选技能：用哪个技能由记忆地图里的 `inside`（在杯子里 → `into_cup`，否则竖到原位）加上这件的 `hang` / `upright` 参数决定（`tidy_run.do_item`）。
-3. 记忆地图 `state/memory/stage1.json`：按新摆法扫描或手写生成，见上面「记忆地图」。
+3. 记忆地图 `state/memory/stage1.json`：按新摆法扫描或手写生成，见上面「记忆地图」；换一张台面的完整清单见 [new-site.zh.md](new-site.zh.md)。
 4. 现场和道具的几何 `config/scene.json`（base_link 坐标，米 / 弧度；`scripts/py -m r1task.real.scene` 校验）。换台面、换杯子、换同类道具只改这份文件：
 
    | 键 | 是什么 |

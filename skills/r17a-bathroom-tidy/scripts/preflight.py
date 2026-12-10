@@ -55,9 +55,10 @@ def files() -> list[tuple]:
             "assets/r1_7a_dex1/r1_7a_dex1.urdf"]
     missing = [f for f in need if not (ROOT / f).is_file()]
     rows.append((FAIL, "shipped data", "missing: " + ", ".join(missing)) if missing else (OK, "shipped data", "workflow, calibration, URDF"))
-    rows.append((OK, "memory map", "state/memory/stage1.json") if (ROOT / "state/memory/stage1.json").is_file() else
-                (FAIL, "memory map", "not built yet: lay the items out at their home positions, then scripts/py -m r1task.real.pipeline remember "
-                                     "(or write it by hand from docs/examples/stage1.example.json), see docs/development.md"))
+    mem = Path(os.environ.get("R1_MEMORY") or ROOT / "state/memory/stage1.json")
+    rows.append((OK, "memory map", str(mem.relative_to(ROOT)) if mem.is_relative_to(ROOT) else str(mem)) if mem.is_file() else
+                (FAIL, "memory map", f"not built yet ({mem if not mem.is_relative_to(ROOT) else mem.relative_to(ROOT)}): lay the items out at their home positions, then scripts/py -m r1task.real.pipeline remember "
+                                     "(or write it by hand from docs/examples/stage1.example.json), see docs/new-site.md"))
     try:
         from r1task.real import workflow
         bad = workflow.validate(workflow.load())

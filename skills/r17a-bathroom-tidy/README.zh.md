@@ -32,14 +32,16 @@ R1-7a 机械臂、Dex1-1 夹爪和**一只腕部相机**整理卫生间的洗漱
 
 ## 使用
 
+打好补丁的 SDK 必须**和这个目录并排**（`skills/r17a-bathroom-tidy/r1-7a_sdk/`）；下面的命令都在 `skills/r17a-bathroom-tidy/` 下跑。
+
 ```bash
 # 只做一次：控制端（官方 SDK + 补丁）和 Python 环境
-git clone https://github.com/unitreerobotics/r1-7a_sdk.git && cd r1-7a_sdk
-git checkout 92f3251 && git apply ../patches/r1-7a_sdk.patch && ./build.sh x86 && cd ..
+git clone https://github.com/unitreerobotics/r1-7a_sdk.git
+cd r1-7a_sdk && git checkout 92f3251 && git apply ../patches/r1-7a_sdk.patch && ./build.sh x86 && cd ..
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 cp .env.example .env               # 模型接口：ANTHROPIC_API_KEY（或 ANTHROPIC_AUTH_TOKEN + ANTHROPIC_BASE_URL）
 
-# 每换一次摆法做一次：把东西摆到该放的位置，扫描建记忆地图（docs/development.zh.md「记忆地图」）
+# 每换一张台面做一次：把东西摆到该放的位置，扫描建记忆地图（docs/new-site.zh.md）
 scripts/py -m r1task.real.pipeline remember
 
 # 每次
@@ -47,7 +49,7 @@ scripts/py scripts/preflight.py    # 只读检查：逐项 ok / WARN / FAIL
 scripts/start_all.sh               # 相机 + 看板 http://127.0.0.1:8099/
 ```
 
-摆好道具、人离开工作区，点 **「开始整理」**。一轮约 12 分钟：上电、夹爪回零（手里有东西会掉）、扫一圈、逐件整理、自动录制，结束时收回断力。
+摆好道具、人离开工作区，点 **「开始整理」**。换一张台面先做一遍 [docs/new-site.zh.md](docs/new-site.zh.md)。一轮约 12 分钟：上电、夹爪回零（手里有东西会掉）、扫一圈、逐件整理、自动录制，结束时收回断力。
 
 ![看板操作演示](docs/img/dashboard_walkthrough.zh.gif)
 
@@ -80,6 +82,7 @@ scripts/start_all.sh               # 相机 + 看板 http://127.0.0.1:8099/
 
 | | |
 | --- | --- |
+| [docs/new-site.zh.md](docs/new-site.zh.md) | 换一张台面：量尺寸、建记忆地图、先看再跑，以及以后怎么切回来 |
 | [docs/actions.zh.md](docs/actions.zh.md) | 基本动作图解 |
 | [docs/dashboard.zh.md](docs/dashboard.zh.md) | 看板怎么用 |
 | [docs/runbook.zh.md](docs/runbook.zh.md) | 真机怎么跑、怎么停、故障排查 |

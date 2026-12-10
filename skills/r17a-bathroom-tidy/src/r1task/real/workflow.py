@@ -6,12 +6,13 @@
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-PATH = ROOT / "config" / "workflow.json"
+PATH = Path(os.environ.get("R1_WORKFLOW") or ROOT / "config" / "workflow.json")   # R1_WORKFLOW：多场地切换用（scripts/site.py）
 HISTORY = ROOT / "state" / "workflow_history"
 SKILLS = ("into_cup", "stand_up+move_standing")
 #: 每件物品的可选参数的安全范围（含义见 docs/skills.zh.md）：(键, 下限, 上限, 为什么)

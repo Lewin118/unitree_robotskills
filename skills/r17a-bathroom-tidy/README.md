@@ -32,14 +32,16 @@ Every action, with pictures and code: [docs/actions.md](docs/actions.md).
 
 ## Use
 
+The patched SDK must sit **next to this directory** (`skills/r17a-bathroom-tidy/r1-7a_sdk/`); run everything below from `skills/r17a-bathroom-tidy/`.
+
 ```bash
 # once: controller (official SDK + our patch) and Python environment
-git clone https://github.com/unitreerobotics/r1-7a_sdk.git && cd r1-7a_sdk
-git checkout 92f3251 && git apply ../patches/r1-7a_sdk.patch && ./build.sh x86 && cd ..
+git clone https://github.com/unitreerobotics/r1-7a_sdk.git
+cd r1-7a_sdk && git checkout 92f3251 && git apply ../patches/r1-7a_sdk.patch && ./build.sh x86 && cd ..
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 cp .env.example .env               # model access: ANTHROPIC_API_KEY (or ANTHROPIC_AUTH_TOKEN + ANTHROPIC_BASE_URL)
 
-# once per layout: lay the items out where they belong, then build the memory map (docs/development.md, "Memory map")
+# once per counter: lay the items out where they belong, then build its memory map (docs/new-site.md)
 scripts/py -m r1task.real.pipeline remember
 
 # every time
@@ -47,7 +49,7 @@ scripts/py scripts/preflight.py    # read-only check: ok / WARN / FAIL per item
 scripts/start_all.sh               # cameras + dashboard at http://127.0.0.1:8099/
 ```
 
-Lay out the items, step away, press **「开始整理」 (Start tidying)**. A run takes about 12 minutes: it powers the arm, homes the gripper (anything in it drops), scans, tidies item by item, records itself and folds the arm at the end.
+Lay out the items, step away, press **「开始整理」 (Start tidying)**. On another counter, do [docs/new-site.md](docs/new-site.md) first. A run takes about 12 minutes: it powers the arm, homes the gripper (anything in it drops), scans, tidies item by item, records itself and folds the arm at the end.
 
 ![Dashboard walkthrough](docs/img/dashboard_walkthrough.gif)
 
@@ -80,6 +82,7 @@ Limits: a facial cleanser lying cap-outward is refused; the black toothbrush und
 
 | | |
 | --- | --- |
+| [docs/new-site.md](docs/new-site.md) | Another counter: measure, build the memory map, check, then run; switch between counters later |
 | [docs/actions.md](docs/actions.md) | Base actions, step by step |
 | [docs/dashboard.md](docs/dashboard.md) | Using the dashboard |
 | [docs/runbook.md](docs/runbook.md) | Running on the robot, stopping, troubleshooting |
