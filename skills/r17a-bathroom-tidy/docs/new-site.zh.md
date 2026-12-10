@@ -81,7 +81,13 @@ scripts/py -m r1task.real.pipeline remember   # 17 个视角，约 3 分钟；�
 
 写出 `state/memory/stage1.json`（用了场地配置时是 `state/memory/sites/<名字>.json`），旧的留成 `stage1_before_<时间>.json`，并拍一张第三视角参考图。之后 `preflight.py` 显示 `ok memory map`。
 
-没有 SAM3：把 `docs/examples/stage1.example.json` 复制到那个路径，逐件改 `base_xy`、`z_top`、`inside`（[development.zh.md](development.zh.md#记忆地图每个场地自己生成)）。
+没有 SAM3：手写这个文件，逐件改 `base_xy`、`z_top`、`inside`（[development.zh.md](development.zh.md#记忆地图每个场地自己生成)）：
+
+```bash
+mkdir -p state/memory/sites                     # 没用场地配置时是 state/memory
+cp docs/examples/stage1.example.json state/memory/sites/lab2.json
+scripts/py scripts/preflight.py                  # 这时显示 ok memory map
+```
 
 ## 5. 腕部相机
 

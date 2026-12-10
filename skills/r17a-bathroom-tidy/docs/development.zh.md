@@ -81,7 +81,7 @@ git apply ../patches/r1-7a_sdk.patch          # 加 slow_move、夹爪通道（�
 摆法变了（新场地、东西换了位置、换了杯子）就要在第一轮之前重建记忆地图：
 
 - **扫描**（推荐）：把每件东西摆到原位，人离开，跑 `scripts/py -m r1task.real.pipeline remember`。机械臂从 17 个位姿看一遍（约 3 分钟），写出 `state/memory/stage1.json`；旧的留作 `stage1_before_<时间>.json`。需要 SAM3（见上面「Python」）。
-- **手写**（没有 SAM3 时）：把 [docs/examples/stage1.example.json](examples/stage1.example.json)（作者那张台面的记忆地图）复制成 `state/memory/stage1.json`，逐件改 `base_xy`（底面中心，base_link 坐标，米）、`z_top`（顶端高度）、`inside`（插在哪只杯子里，没有就是 `null`）。其余字段是扫描的细节，可以不动。
+- **手写**（没有 SAM3 时）：先 `mkdir -p state/memory`，再把 [docs/examples/stage1.example.json](examples/stage1.example.json)（作者那张台面的记忆地图）复制成 `state/memory/stage1.json`，逐件改 `base_xy`（底面中心，base_link 坐标，米）、`z_top`（顶端高度）、`inside`（插在哪只杯子里，没有就是 `null`）。其余字段是扫描的细节，可以不动。
 
 没有记忆地图时，`preflight.py` 会报 FAIL；开始整理会在机械臂动之前停下，并提示怎么生成。
 

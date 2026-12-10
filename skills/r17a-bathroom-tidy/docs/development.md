@@ -81,7 +81,7 @@ Where the items are **now** is not stored here: every run scans the counter agai
 Build the memory map whenever the layout changes (new site, items moved, other cups), before the first run:
 
 - **Scan** (recommended): lay every item out at its home position, step away, run `scripts/py -m r1task.real.pipeline remember`. The arm looks from 17 poses (about 3 minutes) and writes `state/memory/stage1.json`; the previous one is kept as `stage1_before_<time>.json`. Needs SAM3 (see "Python" above).
-- **By hand** (no SAM3): copy [docs/examples/stage1.example.json](examples/stage1.example.json) (the map of the author's counter) to `state/memory/stage1.json` and change, per item, `base_xy` (centre of the bottom face, base_link, metres), `z_top` (height of the top) and `inside` (the cup it goes in, or `null`). The other fields are scan details and can stay.
+- **By hand** (no SAM3): `mkdir -p state/memory` first, then copy [docs/examples/stage1.example.json](examples/stage1.example.json) (the map of the author's counter) to `state/memory/stage1.json` and change, per item, `base_xy` (centre of the bottom face, base_link, metres), `z_top` (height of the top) and `inside` (the cup it goes in, or `null`). The other fields are scan details and can stay.
 
 Without a memory map `preflight.py` reports FAIL and a run stops before the arm moves, saying how to build it.
 

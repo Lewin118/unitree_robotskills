@@ -369,7 +369,8 @@ class SiteProfiles(unittest.TestCase):
             shutil.copy(self.tmp / f, self.tmp / "config" / f)
         os.environ.update(self.env)
         os.environ["R1_SCENE"], os.environ["R1_WORKFLOW"] = str(self.tmp / "scene.json"), str(self.tmp / "workflow.json")
-        self.assertEqual(self.site.main(["new", "lab2"]), 0)
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(self.site.main(["new", "lab2"]), 0)
         for f in ("scene.json", "workflow.json", "wrist_camera.json"):
             self.assertTrue((self.tmp / "sites" / "lab2" / "config" / f).is_file(), f)
         out = io.StringIO()

@@ -81,7 +81,13 @@ scripts/py -m r1task.real.pipeline remember   # 17 views, about 3 minutes; needs
 
 It writes `state/memory/stage1.json` (or `state/memory/sites/<name>.json` when a profile is in use), keeps the previous one as `stage1_before_<time>.json`, and takes a scene-camera reference photo. `preflight.py` then shows `ok memory map`.
 
-No SAM3? Copy `docs/examples/stage1.example.json` to that path and edit each item's `base_xy`, `z_top` and `inside` ([development.md](development.md#memory-map-built-per-site)).
+No SAM3? Write the file by hand and edit each item's `base_xy`, `z_top` and `inside` ([development.md](development.md#memory-map-built-per-site)):
+
+```bash
+mkdir -p state/memory/sites                     # state/memory without a profile
+cp docs/examples/stage1.example.json state/memory/sites/lab2.json
+scripts/py scripts/preflight.py                  # now shows ok memory map
+```
 
 ## 5. Wrist camera
 
