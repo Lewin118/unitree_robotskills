@@ -1,0 +1,9 @@
+{
+  "reference": "Fixed G1-D base with the calibrated lift locked",
+  "position_units": "m",
+  "rotation_units": "rad",
+  "rotation_convention": "XYZ Euler",
+  "left_frame": "left_wrist_yaw_joint",
+  "right_frame": "right_wrist_yaw_joint",
+  "tcp": "Centre between the two inner finger pads; measure the wrist-to-TCP transform on site."
+}

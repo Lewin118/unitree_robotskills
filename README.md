@@ -11,7 +11,7 @@
     <img src="https://img.shields.io/badge/License-Apache--2.0-blue.svg" alt="License">
     <img src="https://img.shields.io/badge/Robots-R1--D%20%7C%20R1--7a%20%7C%20G1--D%20%7C%20...-black" alt="Robots">
     <img src="https://img.shields.io/badge/Models-DeepSeek%20%7C%20Qwen%20%7C%20Claude%20%7C%20GPT%20%7C%20...-6A5ACD" alt="Models">
-    <img src="https://img.shields.io/badge/Skills-9-2E8B57" alt="Skills">
+    <img src="https://img.shields.io/badge/Skills-10-2E8B57" alt="Skills">
   </p>
 </div>
 
@@ -24,7 +24,7 @@
 3. **Several robots**: supports [R1-D](https://www.unitree.com/R1-D), [R1-7a](https://www.unitree.com/R1-7a), [G1-D](https://www.unitree.com/G1-D) and more; click a model to open its product page.
 4. **Several models**: supports DeepSeek, Qwen, Claude, GPT and other model families.
 5. **Several agent harnesses**: supports DeepSeek-Harness, Claude Code, Codex and other agent harnesses.
-6. **Many tasks, with room for more**: 9 skills across 7 kinds of task, with more to come, for hands-on trials, embodied AI research and real-world validation.
+6. **Many tasks, with room for more**: 10 skills across 8 kinds of task, with more to come, for hands-on trials, embodied AI research and real-world validation.
 
 <p align="center">
   <img src="assets/architecture.png" alt="RobotSkills architecture: agent harnesses and models on top, the Unitree RobotSkills library in the middle, and the R1-D, R1-7a and G1-D robots below" width="100%">
@@ -82,7 +82,11 @@
       <a href="assets/demo_chess.mp4"><img src="assets/preview_chess.webp" alt="Chinese chess on G1-D" width="100%"></a>
       <p><b>Chinese chess</b><br>G1-D (GPT6-Astra)</p>
     </td>
-    <td align="center" colspan="4" width="66%">
+    <td align="center" colspan="2" width="33%">
+      <a href="assets/demo_fold_cloth_g1d.mp4"><img src="assets/preview_fold_cloth_g1d.webp" alt="Shirt folding on G1-D" width="100%"></a>
+      <p><b>Shirt folding</b><br>G1-D</p>
+    </td>
+    <td align="center" colspan="2" width="33%">
       <p><b>More coming soon…</b></p>
     </td>
   </tr>
@@ -105,6 +109,7 @@ Click a preview to watch the full video. The demos are sped up, and part of the 
   <tr><td>Painting</td><td><a href="skills/g1d-draw/README.md">g1d-draw</a></td><td>G1-D</td><td>GPT6-Astra</td></tr>
   <tr><td>Chinese chess</td><td><a href="skills/g1d-chess/README.md">g1d-chess</a></td><td>G1-D</td><td>GPT6-Astra</td></tr>
   <tr><td>Gomoku</td><td><a href="skills/g1d-gomoku/README.md">g1d-gomoku</a></td><td>G1-D</td><td>GPT6-Astra</td></tr>
+  <tr><td>Shirt folding</td><td><a href="skills/g1d-fold-cloth/README.md">g1d-fold-cloth</a></td><td>G1-D</td><td>Earlier hardware demo</td></tr>
   <tr><td colspan="4" align="center">More coming soon…</td></tr>
 </table>
 
@@ -143,6 +148,7 @@ unitree_robotskills/
     ├── g1d-draw/             # painting on G1-D: plans strokes from a reference image, measures the paper, then paints
     ├── g1d-chess/            # Chinese chess on G1-D: reads the board, picks a move with an engine, moves pieces with either hand
     ├── g1d-gomoku/           # Gomoku on G1-D: reads the board from four cameras, picks a point, then picks and places the stone
+    ├── g1d-fold-cloth/       # shirt folding on G1-D: reads head and wrist images and folds a flat shirt in seven stages
     ├── ...                   # more coming soon…
     └── <robot>-<task>/       # layout of every skill
         ├── SKILL.md          # instructions for the agent

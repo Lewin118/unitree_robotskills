@@ -1,0 +1,14 @@
+{
+  "action_hz": 50,
+  "tcp_speed_m_s": 0.24,
+  "sleeve_lift_m": 0.02,
+  "sleeve_crest_m": 0.03,
+  "right_inward_limit_m": 0.185,
+  "collar_crest_m": 0.2,
+  "stack_crest_m": 0.16,
+  "rotation_first_deg": 60,
+  "rotation_max_deg": 65,
+  "rotation_target_deg": 90,
+  "rotation_tolerance_deg": 3,
+  "relocation_max_m": 0.4
+}

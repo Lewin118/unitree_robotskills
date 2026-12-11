@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+source "$ROOT/scripts/_env.sh"
+command="${1:-help}"
+if (( $# )); then shift; fi
+case "$command" in
+  check-env) exec "$G1D_PYTHON" "$ROOT/scripts/check_environment.py" "$@" ;;
+  serve) exec "$G1D_PYTHON" -m service.server "$@" ;;
+  fold) exec "$G1D_PYTHON" "$ROOT/scripts/fold_cli.py" "$@" ;;
+  help|-h|--help) echo 'bash g1d {check-env|serve --real|fold {state|observe|act|status}}' ;;
+  *) echo "unknown command: $command" >&2; exit 2 ;;
+esac

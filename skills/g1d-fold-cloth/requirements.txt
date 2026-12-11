@@ -1,0 +1,7 @@
+numpy>=1.24,<3
+scipy>=1.10
+opencv-python-headless>=4.8,<5
+PyYAML>=6
+pyzmq>=25
+pin>=3.4,<4
+unitree_sdk2py @ git+https://github.com/unitreerobotics/unitree_sdk2_python.git@65691c8a8bc53b98d3976dba4dbf9d5d20b2e7f5
