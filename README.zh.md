@@ -84,7 +84,7 @@
     </td>
     <td align="center" colspan="2" width="33%">
       <a href="assets/demo_fold_cloth_g1d.mp4"><img src="assets/preview_fold_cloth_g1d.webp" alt="G1-D 叠衣" width="100%"></a>
-      <p><b>叠衣</b><br>G1-D</p>
+      <p><b>叠衣</b><br>G1-D（Gemini4-Neon）</p>
     </td>
     <td align="center" colspan="2" width="33%">
       <p><b>持续更新中…</b></p>
@@ -109,7 +109,7 @@
   <tr><td>绘画</td><td><a href="skills/g1d-draw/README.zh.md">g1d-draw</a></td><td>G1-D</td><td>GPT6-Astra</td></tr>
   <tr><td>中国象棋</td><td><a href="skills/g1d-chess/README.zh.md">g1d-chess</a></td><td>G1-D</td><td>GPT6-Astra</td></tr>
   <tr><td>五子棋</td><td><a href="skills/g1d-gomoku/README.zh.md">g1d-gomoku</a></td><td>G1-D</td><td>GPT6-Astra</td></tr>
-  <tr><td>叠衣</td><td><a href="skills/g1d-fold-cloth/README.zh.md">g1d-fold-cloth</a></td><td>G1-D</td><td>既有实机演示</td></tr>
+  <tr><td>叠衣</td><td><a href="skills/g1d-fold-cloth/README.zh.md">g1d-fold-cloth</a></td><td>G1-D</td><td>Gemini4-Neon</td></tr>
   <tr><td colspan="4" align="center">持续更新中…</td></tr>
 </table>
 

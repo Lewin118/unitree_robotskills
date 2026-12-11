@@ -84,7 +84,7 @@
     </td>
     <td align="center" colspan="2" width="33%">
       <a href="assets/demo_fold_cloth_g1d.mp4"><img src="assets/preview_fold_cloth_g1d.webp" alt="Shirt folding on G1-D" width="100%"></a>
-      <p><b>Shirt folding</b><br>G1-D</p>
+      <p><b>Shirt folding</b><br>G1-D (Gemini4-Neon)</p>
     </td>
     <td align="center" colspan="2" width="33%">
       <p><b>More coming soon…</b></p>
@@ -109,7 +109,7 @@ Click a preview to watch the full video. The demos are sped up, and part of the 
   <tr><td>Painting</td><td><a href="skills/g1d-draw/README.md">g1d-draw</a></td><td>G1-D</td><td>GPT6-Astra</td></tr>
   <tr><td>Chinese chess</td><td><a href="skills/g1d-chess/README.md">g1d-chess</a></td><td>G1-D</td><td>GPT6-Astra</td></tr>
   <tr><td>Gomoku</td><td><a href="skills/g1d-gomoku/README.md">g1d-gomoku</a></td><td>G1-D</td><td>GPT6-Astra</td></tr>
-  <tr><td>Shirt folding</td><td><a href="skills/g1d-fold-cloth/README.md">g1d-fold-cloth</a></td><td>G1-D</td><td>Earlier hardware demo</td></tr>
+  <tr><td>Shirt folding</td><td><a href="skills/g1d-fold-cloth/README.md">g1d-fold-cloth</a></td><td>G1-D</td><td>Gemini4-Neon</td></tr>
   <tr><td colspan="4" align="center">More coming soon…</td></tr>
 </table>
 
